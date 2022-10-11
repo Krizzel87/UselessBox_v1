@@ -1,12 +1,12 @@
 // Platform libraries.
-#include <Arduino.h>  // To add IntelliSense for platform constants.
+#include <Arduino.h> // To add IntelliSense for platform constants.
 
 // Third-party libraries.
 
 // My classes.
 
-#include "config.h"  // To store configuration and secrets.
-#include "myServos.h"// To store configuration and secrets.
+#include "config.h"   // To store configuration and secrets.
+#include "myServos.h" // To store configuration and secrets.
 #include "myAPDS9986.h"
 #include "myLeds.h"
 
@@ -34,17 +34,15 @@ void initServos()
   delay(500); // Wait for servo to reach start position.
 }
 
-
-
-
-void 
-  initSerial(){
-    Serial.begin(115200);
+void initSerial()
+{
+  Serial.begin(115200);
   Serial.println();
   Serial.println("Initializing serial connection DONE.");
-  }
-  
-void setup() {
+}
+
+void setup()
+{
   initSerial();
   initServos();
   initLed();
@@ -55,65 +53,78 @@ void setup() {
   Serial.println("Setup completed.");
 }
 
-void runHalf() {
+void runHalf()
+{
   switchServo.moveSlowTo(SWITCH_HALF_POSITION);
   delay(3000);
   switchServo.moveFastTo(SWITCH_END_POSITION);
   switchServo.moveFastTo(SWITCH_START_POSITION);
 }
 
-void openLidSlow() {
+void openLidSlow()
+{
   lidServo.moveSlowTo(LID_END_POSITION);
 }
 
-void openLidFast() {
+void openLidFast()
+{
   lidServo.moveFastTo(LID_END_POSITION);
 }
 
-void closeLidSlow() {
+void closeLidSlow()
+{
   lidServo.moveSlowTo(LID_START_POSITION);
 }
 
-void closeLidFast() {
+void closeLidFast()
+{
   lidServo.moveFastTo(LID_START_POSITION);
 }
 
-void clapLid() {
+void clapLid()
+{
   openLidFast();
   closeLidFast();
 }
 
-void flipSwitchSlow() {
+void flipSwitchSlow()
+{
   switchServo.moveSlowTo(SWITCH_END_POSITION);
   switchServo.moveSlowTo(SWITCH_START_POSITION);
 }
 
-void flipSwitchFast() {
+void flipSwitchFast()
+{
   switchServo.moveFastTo(SWITCH_END_POSITION);
   switchServo.moveFastTo(SWITCH_START_POSITION);
 }
 
-void runSlow() {
+void runSlow()
+{
   openLidSlow();
   flipSwitchSlow();
   closeLidSlow();
 }
 
-void runWaitThenFast() {
+void runWaitThenFast()
+{
   delay(5000);
   flipSwitchFast();
 }
 
-void runFast() {
+void runFast()
+{
   flipSwitchFast();
 }
 
-void runFastThenClap() {
+void runFastThenClap()
+{
   flipSwitchFast();
   clapLid();
 }
 
-void runOpenCloseThenFast() {
+void runOpenCloseThenFast()
+{
   openLidSlow();
   delay(2000);
   closeLidSlow();
@@ -121,7 +132,8 @@ void runOpenCloseThenFast() {
   flipSwitchFast();
 }
 
-void runPeekThenFast() {
+void runPeekThenFast()
+{
   switchServo.moveSlowTo(SWITCH_HALF_POSITION);
   delay(3000);
   switchServo.moveFastTo(SWITCH_START_POSITION);
@@ -129,14 +141,16 @@ void runPeekThenFast() {
   flipSwitchFast();
 }
 
-void runFastWithDelay() {
+void runFastWithDelay()
+{
   openLidSlow();
   delay(4000);
   flipSwitchFast();
   closeLidFast();
 }
 
-void runClap() {
+void runClap()
+{
   clapLid();
   clapLid();
   clapLid();
@@ -145,68 +159,98 @@ void runClap() {
   flipSwitchFast();
   closeLidFast();
 }
+void changeTypeLid()
+{
+  lidServo.changeEasing();
+}
+void changeTypeSwitch()
+{
+  switchServo.changeEasing();
+}
 
+void run()
+{
+  changeTypeSwitch();
+  changeTypeLid();
+  switch (playCount % 10)
+  {
+  case 0:
+  case 1:
+    runSlow();
+    break;
+  case 2:
+    runWaitThenFast();
+    break;
+  case 3:
+    runFast();
+    break;
+  case 4:
+    runFastThenClap();
+    monitorSensor = true;
+    break;
+  case 5:
+    runOpenCloseThenFast();
+    monitorSensor = false;
+    break;
+  case 6:
+    runPeekThenFast();
+    break;
+  case 7:
+    runFastWithDelay();
+    monitorSensor = true;
+    break;
+  case 8:
+    runClap();
+    monitorSensor = false;
+    break;
+  case 9:
+    runHalf();
+    break;
 
-void run() {
-  switch (playCount % 10) {
-    case 0:
-    case 1:
-      runSlow();
-      break;
-    case 2:
-      runWaitThenFast();
-      break;
-    case 3:
-      runFast();
-      break;
-    case 4:
-      runFastThenClap();
-      monitorSensor = true;
-      break;
-    case 5:
-      runOpenCloseThenFast();
-      monitorSensor = false;
-      break;
-    case 6:
-      runPeekThenFast();
-      break;
-    case 7:
-      runFastWithDelay();
-      monitorSensor = true;
-      break;
-    case 8:
-      runClap();
-      monitorSensor = false;
-      break;
-    case 9:
-      runHalf();
-      break;
-    default:
-      break;
+  default:
+    break;
   }
 
   playCount++;
 }
+unsigned long now,lasttime=0;
+unsigned long duration=12000;
+void loop()
+{
 
-void loop() {
-  int switchState = digitalRead(PIN_SWITCH);
+  int switchState = digitalRead(PIN_SWITCH);  now=millis();
+
   boolean isSwitchTurnedOn = (switchState != lastSwitchState) && (switchState == LOW);
-  Serial.println(switchState);
- 
-  if (isSwitchTurnedOn) {
+
+  if(now >lasttime+duration && !switchState ){
+    Serial.println("AAAHHA");
+    isSwitchTurnedOn=true;
+    lasttime=now;
+  }
+
+  if (isSwitchTurnedOn)
+  {
     led.turnOn();
     run();
+    lasttime=now;
     isLidOpen = false;
     led.turnOff();
-  } else {
+  }
+  else
+  {
     // Check the proximity sensor.
-    if (sensor.isInRange()) {
-      if (!isLidOpen && monitorSensor) {
+    if (sensor.isInRange())
+    {
+      if (!isLidOpen && monitorSensor)
+      {
         openLidFast();
         isLidOpen = true;
       }
-    } else {
-      if (isLidOpen) {
+    }
+    else
+    {
+      if (isLidOpen)
+      {
         closeLidFast();
         isLidOpen = false;
       }
@@ -216,5 +260,4 @@ void loop() {
   lastSwitchState = switchState;
 
   // Wait 250 ms before next reading (required for the sensor).
-  delay(250);
 }

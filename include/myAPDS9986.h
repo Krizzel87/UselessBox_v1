@@ -14,50 +14,91 @@ class ProximitySensor {
     uint8_t _rangeThreshold;
 };
 
-
+#ifdef DEBUG_APDS
+#endif
 void ProximitySensor::attach(uint8_t sdaPin, uint8_t sclPin, uint8_t rangeThreshold) {
+  
+#ifdef DEBUG_APDS
   Serial.println(F("ProximitySensor: Initializing..."));
+#endif
 
   _sensor = SparkFun_APDS9960();
 
+#ifdef DEBUG_APDS
   Serial.println(F("ProximitySensor: Starting I2C..."));
+#endif
   Wire.begin(sdaPin, sclPin);
+  
+#ifdef DEBUG_APDS
   Serial.println(F("ProximitySensor: Starting I2C...DONE"));
+#endif
 
+#ifdef DEBUG_APDS
   Serial.println(F("ProximitySensor: Configuring I2C and initial values..."));
+#endif
   if (_sensor.init()) {
+    
+#ifdef DEBUG_APDS
     Serial.println(F("ProximitySensor: Configuring I2C and initial values...DONE"));
+#endif
   } else {
+    
+#ifdef DEBUG_APDS
     Serial.println(F("ProximitySensor: Configuring I2C and initial values...FAILED!"));
+#endif
   }
 
+#ifdef DEBUG_APDS
   Serial.println(F("ProximitySensor: Adjusting the sensor gain..."));
+#endif
   if (_sensor.setProximityGain(PGAIN_2X)) {
+    
+#ifdef DEBUG_APDS
     Serial.println(F("ProximitySensor: Adjusting the sensor gain...DONE"));
+#endif
   } else {
+    
+#ifdef DEBUG_APDS
     Serial.println(F("ProximitySensor: Adjusting the sensor gain...FAILED!"));
+#endif
   }
 
+#ifdef DEBUG_APDS
   Serial.println(F("ProximitySensor: Starting the sensor..."));
+#endif
   bool enableInterrupts = false;
   if (_sensor.enableProximitySensor(enableInterrupts)) {
+    
+#ifdef DEBUG_APDS
     Serial.println(F("ProximitySensor: Starting the sensor...DONE"));
+#endif
   } else {
+    
+#ifdef DEBUG_APDS
     Serial.println(F("ProximitySensor: Starting the sensor...FAILED!"));
+#endif
   }
 
   _rangeThreshold = rangeThreshold;
 
+#ifdef DEBUG_APDS
   Serial.println(F("ProximitySensor: Initializing...DONE"));
+#endif
 }
 
 uint8_t ProximitySensor::getProximity() {
   if ( _sensor.readProximity(_lastProximityValue) ) {
+    
+#ifdef DEBUG_APDS
     Serial.print(F("ProximitySensor: Proximity value: "));
     Serial.println(_lastProximityValue);
+#endif
     return _lastProximityValue;
   } else {
+    
+#ifdef DEBUG_APDS
     Serial.println(("ProximitySensor: Reading proximity value FAILED!"));
+#endif
     return -1;
   }
 }
