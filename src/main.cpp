@@ -176,13 +176,17 @@ void run()
   {
   case 0:
   case 1:
+
     runSlow();
+
+    monitorSensor = true;
     break;
   case 2:
     runWaitThenFast();
     break;
   case 3:
     runFast();
+    monitorSensor = false;
     break;
   case 4:
     runFastThenClap();
@@ -213,32 +217,33 @@ void run()
 
   playCount++;
 }
-unsigned long now,lasttime=0;
-unsigned long duration=12000;
+unsigned long now, lasttime = 0;
+unsigned long duration = 12000;
 void loop()
 {
 
-  int switchState = digitalRead(PIN_SWITCH);  now=millis();
+  int switchState = digitalRead(PIN_SWITCH);
+  now = millis();
 
   boolean isSwitchTurnedOn = (switchState != lastSwitchState) && (switchState == LOW);
-
-  if(now >lasttime+duration && !switchState ){
-    Serial.println("AAAHHA");
-    isSwitchTurnedOn=true;
-    lasttime=now;
+  // Timeout or FN to start action
+  if (now > lasttime + duration && !switchState)
+  {
+    //   Serial.println("AAAHHA");
+    isSwitchTurnedOn = true;
+    lasttime = now;
   }
 
   if (isSwitchTurnedOn)
   {
     led.turnOn();
     run();
-    lasttime=now;
+    lasttime = now;
     isLidOpen = false;
     led.turnOff();
   }
   else
   {
-    // Check the proximity sensor.
     if (sensor.isInRange())
     {
       if (!isLidOpen && monitorSensor)
@@ -258,6 +263,5 @@ void loop()
   }
 
   lastSwitchState = switchState;
-
-  // Wait 250 ms before next reading (required for the sensor).
+  delay(1);
 }

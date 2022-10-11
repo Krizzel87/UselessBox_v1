@@ -73,8 +73,8 @@ String EasingName[2][NUMBER_OF_EASING_TYPES_TO_SHOW] =
 
 void SpeedServo::changeEasing()
 {
-  int x = random(0, 13);
-  int y = random(0, 1);
-  Serial.println(EasingName[x][y].c_str());
+  int x =int(random(0, 13));
+  int y = int(random(0, 1));
+ // Serial.println(EasingName[x][y].c_str());
   _servo.setEasingType(EasingTfypesArray[x][y]);
 }

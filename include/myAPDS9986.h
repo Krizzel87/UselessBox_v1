@@ -1,23 +1,25 @@
-#include <Arduino.h>  
+#include <Arduino.h>
 #include <Wire.h>
 #include <SparkFun_APDS9960.h>
 
-class ProximitySensor {
-  public:
-    void attach(uint8_t sdaPin, uint8_t sclPin, uint8_t rangeThreshold);
-    uint8_t getProximity();
-    bool isInRange();
+class ProximitySensor
+{
+public:
+  void attach(uint8_t sdaPin, uint8_t sclPin, uint8_t rangeThreshold);
+  uint8_t getProximity();
+  bool isInRange();
 
-  private:
-    SparkFun_APDS9960 _sensor;
-    uint8_t _lastProximityValue;
-    uint8_t _rangeThreshold;
+private:
+  SparkFun_APDS9960 _sensor;
+  uint8_t _lastProximityValue;
+  uint8_t _rangeThreshold;
 };
 
 #ifdef DEBUG_APDS
 #endif
-void ProximitySensor::attach(uint8_t sdaPin, uint8_t sclPin, uint8_t rangeThreshold) {
-  
+void ProximitySensor::attach(uint8_t sdaPin, uint8_t sclPin, uint8_t rangeThreshold)
+{
+
 #ifdef DEBUG_APDS
   Serial.println(F("ProximitySensor: Initializing..."));
 #endif
@@ -28,7 +30,7 @@ void ProximitySensor::attach(uint8_t sdaPin, uint8_t sclPin, uint8_t rangeThresh
   Serial.println(F("ProximitySensor: Starting I2C..."));
 #endif
   Wire.begin(sdaPin, sclPin);
-  
+
 #ifdef DEBUG_APDS
   Serial.println(F("ProximitySensor: Starting I2C...DONE"));
 #endif
@@ -36,13 +38,16 @@ void ProximitySensor::attach(uint8_t sdaPin, uint8_t sclPin, uint8_t rangeThresh
 #ifdef DEBUG_APDS
   Serial.println(F("ProximitySensor: Configuring I2C and initial values..."));
 #endif
-  if (_sensor.init()) {
-    
+  if (_sensor.init())
+  {
+
 #ifdef DEBUG_APDS
     Serial.println(F("ProximitySensor: Configuring I2C and initial values...DONE"));
 #endif
-  } else {
-    
+  }
+  else
+  {
+
 #ifdef DEBUG_APDS
     Serial.println(F("ProximitySensor: Configuring I2C and initial values...FAILED!"));
 #endif
@@ -51,13 +56,16 @@ void ProximitySensor::attach(uint8_t sdaPin, uint8_t sclPin, uint8_t rangeThresh
 #ifdef DEBUG_APDS
   Serial.println(F("ProximitySensor: Adjusting the sensor gain..."));
 #endif
-  if (_sensor.setProximityGain(PGAIN_2X)) {
-    
+  if (_sensor.setProximityGain(PGAIN_2X))
+  {
+
 #ifdef DEBUG_APDS
     Serial.println(F("ProximitySensor: Adjusting the sensor gain...DONE"));
 #endif
-  } else {
-    
+  }
+  else
+  {
+
 #ifdef DEBUG_APDS
     Serial.println(F("ProximitySensor: Adjusting the sensor gain...FAILED!"));
 #endif
@@ -67,13 +75,16 @@ void ProximitySensor::attach(uint8_t sdaPin, uint8_t sclPin, uint8_t rangeThresh
   Serial.println(F("ProximitySensor: Starting the sensor..."));
 #endif
   bool enableInterrupts = false;
-  if (_sensor.enableProximitySensor(enableInterrupts)) {
-    
+  if (_sensor.enableProximitySensor(enableInterrupts))
+  {
+
 #ifdef DEBUG_APDS
     Serial.println(F("ProximitySensor: Starting the sensor...DONE"));
 #endif
-  } else {
-    
+  }
+  else
+  {
+
 #ifdef DEBUG_APDS
     Serial.println(F("ProximitySensor: Starting the sensor...FAILED!"));
 #endif
@@ -86,16 +97,20 @@ void ProximitySensor::attach(uint8_t sdaPin, uint8_t sclPin, uint8_t rangeThresh
 #endif
 }
 
-uint8_t ProximitySensor::getProximity() {
-  if ( _sensor.readProximity(_lastProximityValue) ) {
-    
+uint8_t ProximitySensor::getProximity()
+{
+  if (_sensor.readProximity(_lastProximityValue))
+  {
+
 #ifdef DEBUG_APDS
     Serial.print(F("ProximitySensor: Proximity value: "));
     Serial.println(_lastProximityValue);
 #endif
     return _lastProximityValue;
-  } else {
-    
+  }
+  else
+  {
+
 #ifdef DEBUG_APDS
     Serial.println(("ProximitySensor: Reading proximity value FAILED!"));
 #endif
@@ -103,12 +118,14 @@ uint8_t ProximitySensor::getProximity() {
   }
 }
 
-bool ProximitySensor::isInRange() {
+bool ProximitySensor::isInRange()
+{
   uint8_t currentProximityValue = getProximity();
   return currentProximityValue > _rangeThreshold;
 }
 ProximitySensor sensor;
 
-void initSensor() {
+void initSensor()
+{
   sensor.attach(PIN_SENSOR_SDA, PIN_SENSOR_SCL, SENSOR_TRIGGER_THRESHOLD);
 }
