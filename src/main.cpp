@@ -15,6 +15,27 @@ long playCount = 0;
 bool isLidOpen = false;
 bool monitorSensor = false;
 
+SpeedServo lidServo;
+SpeedServo switchServo;
+
+void initServos()
+{
+  // Just to know which program is running on my Arduino
+  Serial.println(F("START " __FILE__ " from " __DATE__ "\r\nUsing library version " VERSION_SERVO_EASING));
+
+  /********************************************************
+   * Attach servo to pin and set servo to start position.
+   *******************************************************/
+  Serial.println(F("Attach LID servo at pin " STR(PIN_LID_SERVO)));
+  Serial.println(F("Attach SWITCH servo at pin " STR(PIN_SWITCH_SERVO)));
+  lidServo.attach(PIN_LID_SERVO, LID_START_POSITION);
+  switchServo.attach(PIN_SWITCH_SERVO, SWITCH_START_POSITION);
+
+  delay(500); // Wait for servo to reach start position.
+}
+
+
+
 
 void 
   initSerial(){
@@ -34,6 +55,96 @@ void setup() {
   Serial.println("Setup completed.");
 }
 
+void runHalf() {
+  switchServo.moveSlowTo(SWITCH_HALF_POSITION);
+  delay(3000);
+  switchServo.moveFastTo(SWITCH_END_POSITION);
+  switchServo.moveFastTo(SWITCH_START_POSITION);
+}
+
+void openLidSlow() {
+  lidServo.moveSlowTo(LID_END_POSITION);
+}
+
+void openLidFast() {
+  lidServo.moveFastTo(LID_END_POSITION);
+}
+
+void closeLidSlow() {
+  lidServo.moveSlowTo(LID_START_POSITION);
+}
+
+void closeLidFast() {
+  lidServo.moveFastTo(LID_START_POSITION);
+}
+
+void clapLid() {
+  openLidFast();
+  closeLidFast();
+}
+
+void flipSwitchSlow() {
+  switchServo.moveSlowTo(SWITCH_END_POSITION);
+  switchServo.moveSlowTo(SWITCH_START_POSITION);
+}
+
+void flipSwitchFast() {
+  switchServo.moveFastTo(SWITCH_END_POSITION);
+  switchServo.moveFastTo(SWITCH_START_POSITION);
+}
+
+void runSlow() {
+  openLidSlow();
+  flipSwitchSlow();
+  closeLidSlow();
+}
+
+void runWaitThenFast() {
+  delay(5000);
+  flipSwitchFast();
+}
+
+void runFast() {
+  flipSwitchFast();
+}
+
+void runFastThenClap() {
+  flipSwitchFast();
+  clapLid();
+}
+
+void runOpenCloseThenFast() {
+  openLidSlow();
+  delay(2000);
+  closeLidSlow();
+  delay(2000);
+  flipSwitchFast();
+}
+
+void runPeekThenFast() {
+  switchServo.moveSlowTo(SWITCH_HALF_POSITION);
+  delay(3000);
+  switchServo.moveFastTo(SWITCH_START_POSITION);
+  delay(3000);
+  flipSwitchFast();
+}
+
+void runFastWithDelay() {
+  openLidSlow();
+  delay(4000);
+  flipSwitchFast();
+  closeLidFast();
+}
+
+void runClap() {
+  clapLid();
+  clapLid();
+  clapLid();
+  clapLid();
+  openLidFast();
+  flipSwitchFast();
+  closeLidFast();
+}
 
 
 void run() {
@@ -80,7 +191,8 @@ void run() {
 void loop() {
   int switchState = digitalRead(PIN_SWITCH);
   boolean isSwitchTurnedOn = (switchState != lastSwitchState) && (switchState == LOW);
-
+  Serial.println(switchState);
+ 
   if (isSwitchTurnedOn) {
     led.turnOn();
     run();
