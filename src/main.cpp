@@ -70,7 +70,10 @@ void openLidFast()
 {
   lidServo.moveFastTo(LID_END_POSITION);
 }
-
+void openLid()
+{
+  lidServo.moveTo(LID_END_POSITION);
+}
 void closeLidSlow()
 {
   lidServo.moveSlowTo(LID_START_POSITION);
@@ -163,18 +166,36 @@ void changeTypeLid()
 {
   lidServo.changeEasing();
 }
+void changeTypeLidBouncing()
+{
+  lidServo.changeEasingBouncing();
+}
 void changeTypeSwitch()
 {
   switchServo.changeEasing();
 }
-
+void changeTypeSwitchBouncing()
+{
+  switchServo.changeEasingBouncing();
+}
+bool bouncy = true;
 void run()
 {
-  changeTypeSwitch();
-  changeTypeLid();
+  if (!bouncy)
+  {
+
+    changeTypeSwitch();
+    changeTypeLid();
+  }
+  else
+  {
+    changeTypeSwitchBouncing();
+    changeTypeLidBouncing();
+  }
   switch (playCount % 10)
   {
   case 0:
+    bouncy = !bouncy;
   case 1:
 
     runSlow();
@@ -219,6 +240,7 @@ void run()
 }
 unsigned long now, lasttime = 0;
 unsigned long duration = 12000;
+bool inRange = false;
 void loop()
 {
 
@@ -244,12 +266,16 @@ void loop()
   }
   else
   {
-    if (sensor.isInRange())
+    if (inRange)
     {
+      Serial.println(inRange);
       if (!isLidOpen && monitorSensor)
       {
+
+        changeTypeLid();
         openLidFast();
         isLidOpen = true;
+        delay(250);
       }
     }
     else
@@ -261,7 +287,7 @@ void loop()
       }
     }
   }
-
+  inRange = sensor.isInRange();
   lastSwitchState = switchState;
-  delay(1);
+  delay(10);
 }

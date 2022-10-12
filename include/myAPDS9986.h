@@ -129,4 +129,3 @@ void initSensor()
 {
   sensor.attach(PIN_SENSOR_SDA, PIN_SENSOR_SCL, SENSOR_TRIGGER_THRESHOLD);
 }
-s
