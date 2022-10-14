@@ -1,6 +1,6 @@
 // Platform libraries.
 #include <Arduino.h> // To add IntelliSense for platform constants.
-
+#include <SPI.h>
 // Third-party libraries.
 
 // My classes.
@@ -9,6 +9,7 @@
 #include "myServos.h" // To store configuration and secrets.
 #include "myAPDS9986.h"
 #include "myLeds.h"
+#include "myDisplay.h"
 
 int lastSwitchState = 0;
 long playCount = 0;
@@ -44,6 +45,7 @@ void initSerial()
 void setup()
 {
   initSerial();
+  initDisplay();
   initServos();
   initLed();
   initSensor();
@@ -178,32 +180,29 @@ void changeTypeSwitchBouncing()
 {
   switchServo.changeEasingBouncing();
 }
-bool bouncy = true;
+
 void run()
 {
-  if (!bouncy)
-  {
-
-    changeTypeSwitch();
-    changeTypeLid();
-  }
-  else
-  {
-    changeTypeSwitchBouncing();
-    changeTypeLidBouncing();
-  }
   switch (playCount % 10)
   {
   case 0:
-    bouncy = !bouncy;
+    openLidSlow();
+    SpaceTrash();
+    clapLid();
+    clapLid();
+    clapLid();
+    clapLid();
+    clearDisplay();
+    break;
   case 1:
-
     runSlow();
-
     monitorSensor = true;
+    drawLogo();
     break;
   case 2:
     runWaitThenFast();
+    
+    clearDisplay();
     break;
   case 3:
     runFast();

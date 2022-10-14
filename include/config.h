@@ -17,3 +17,8 @@ const int LID_END_POSITION = 40;
 const int SWITCH_START_POSITION = 0;
 const int SWITCH_END_POSITION = 145;
 const int SWITCH_HALF_POSITION = 90;
+
+const int PIN_Game_SWITCH_UP = D7;                    // The GPIO number of the pin where the switch is connected.
+const int PIN_Game_SWITCH_DOWN = D7;                    // The GPIO number of the pin where the switch is connected.
+const int PIN_Game_SWITCH_FIRE = D7;                    // The GPIO number of the pin where the switch is connected.
+const bool AutoFireON = true;

@@ -8,11 +8,15 @@ public:
   void attach(uint8_t sdaPin, uint8_t sclPin, uint8_t rangeThreshold);
   uint8_t getProximity();
   bool isInRange();
+  bool Up();
+  bool Down();
 
 private:
   SparkFun_APDS9960 _sensor;
   uint8_t _lastProximityValue;
   uint8_t _rangeThreshold;
+  uint8_t _ThresholdUp =220;
+  uint8_t _ThresholdDown =153;
 };
 
 #ifdef DEBUG_APDS
@@ -122,6 +126,16 @@ bool ProximitySensor::isInRange()
 {
   uint8_t currentProximityValue = getProximity();
   return currentProximityValue >= _rangeThreshold;
+}
+bool ProximitySensor::Up()
+{
+  uint8_t currentProximityValue = getProximity();
+  return currentProximityValue < _ThresholdUp;
+}
+bool ProximitySensor::Down()
+{
+  uint8_t currentProximityValue = getProximity();
+  return currentProximityValue > _ThresholdDown;
 }
 ProximitySensor sensor;
 
