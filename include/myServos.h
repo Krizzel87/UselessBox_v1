@@ -9,7 +9,11 @@ public:
   void moveNowTo(int position);
   void moveFastTo(int position);
   void moveSlowTo(int position);
+  void moveTo(int position);
+  
   void changeEasing();
+  void changeEasingBouncing();
+  
 
   ServoEasing _servo;
 
@@ -34,7 +38,9 @@ void SpeedServo::moveNowTo(int newPosition)
   _lastPosition = newPosition;
   _servo.write(newPosition);
 }
-
+  void SpeedServo::moveTo(int newPosition){
+  _servo.easeTo(newPosition);
+  }
 // Valid position: 0-180.
 void SpeedServo::moveFastTo(int newPosition)
 {
@@ -59,14 +65,14 @@ void SpeedServo::_moveTo(int newPosition, unsigned long stepDelay)
 uint_fast8_t EasingTfypesArray[2][NUMBER_OF_EASING_TYPES_TO_SHOW] =
     {{EASE_LINEAR, EASE_QUADRATIC_IN_OUT, EASE_CUBIC_IN_OUT,
       EASE_QUARTIC_IN_OUT, EASE_SINE_IN_OUT, EASE_CIRCULAR_IN_OUT, EASE_BACK_IN_OUT, EASE_ELASTIC_IN_OUT, EASE_QUADRATIC_IN,
-      EASE_CUBIC_OUT, EASE_CUBIC_BOUNCING, EASE_BOUNCE_IN, EASE_PRECISION_IN, EASE_BOUNCE_OUT},
+      EASE_CUBIC_OUT, EASE_CUBIC_IN, EASE_BOUNCE_IN, EASE_PRECISION_IN, EASE_BOUNCE_OUT},
      {EASE_QUADRATIC_BOUNCING, EASE_CUBIC_BOUNCING,
       EASE_QUARTIC_BOUNCING, EASE_SINE_BOUNCING, EASE_CIRCULAR_BOUNCING, EASE_BACK_BOUNCING, EASE_ELASTIC_BOUNCING, EASE_QUADRATIC_BOUNCING, EASE_CUBIC_BOUNCING,
       EASE_QUARTIC_BOUNCING, EASE_SINE_BOUNCING, EASE_CIRCULAR_BOUNCING, EASE_BACK_BOUNCING, EASE_ELASTIC_BOUNCING}};
 String EasingName[2][NUMBER_OF_EASING_TYPES_TO_SHOW] =
     {{"EASE_LINEAR", "EASE_QUADRATIC_IN_OUT", "EASE_CUBIC_IN_OUT",
       "EASE_QUARTIC_IN_OUT", "EASE_SINE_IN_OUT", "EASE_CIRCULAR_IN_OUT", "EASE_BACK_IN_OUT", "EASE_ELASTIC_IN_OUT", "EASE_QUADRATIC_IN",
-      "EASE_CUBIC_OUT", "EASE_CUBIC_BOUNCING", "EASE_BOUNCE_IN", "EASE_PRECISION_IN", "EASE_BOUNCE_OUT"},
+      "EASE_CUBIC_OUT", "EASE_CUBIC_IN", "EASE_BOUNCE_IN", "EASE_PRECISION_IN", "EASE_BOUNCE_OUT"},
      {"EASE_QUADRATIC_BOUNCING", "EASE_CUBIC_BOUNCING",
       "EASE_QUARTIC_BOUNCING", "EASE_SINE_BOUNCING", "EASE_CIRCULAR_BOUNCING", "EASE_BACK_BOUNCING", "EASE_ELASTIC_BOUNCING", "EASE_QUADRATIC_BOUNCING", "EASE_CUBIC_BOUNCING",
       "EASE_QUARTIC_BOUNCING", "EASE_SINE_BOUNCING", "EASE_CIRCULAR_BOUNCING", "EASE_BACK_BOUNCING", "EASE_ELASTIC_BOUNCING"}};
@@ -74,7 +80,16 @@ String EasingName[2][NUMBER_OF_EASING_TYPES_TO_SHOW] =
 void SpeedServo::changeEasing()
 {
   int x =int(random(0, 13));
-  int y = int(random(0, 1));
+  int y = 0;
  // Serial.println(EasingName[x][y].c_str());
-  _servo.setEasingType(EasingTfypesArray[x][y]);
+  _servo.setEasingType(EasingTfypesArray[y][x]);
+}
+
+void SpeedServo::changeEasingBouncing()
+{
+  int x =int(random(0, 13));
+  int y = 1;
+  uint_fast16_t s=Fast_MOVE_DELAY/2;
+  _servo.setSpeed(s);
+  _servo.setEasingType(EasingTfypesArray[y][x]);
 }

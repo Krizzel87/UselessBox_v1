@@ -121,7 +121,7 @@ uint8_t ProximitySensor::getProximity()
 bool ProximitySensor::isInRange()
 {
   uint8_t currentProximityValue = getProximity();
-  return currentProximityValue > _rangeThreshold;
+  return currentProximityValue >= _rangeThreshold;
 }
 ProximitySensor sensor;
 
