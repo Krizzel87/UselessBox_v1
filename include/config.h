@@ -21,4 +21,5 @@ const int SWITCH_HALF_POSITION = 90;
 const int PIN_Game_SWITCH_UP = D7;                    // The GPIO number of the pin where the switch is connected.
 const int PIN_Game_SWITCH_DOWN = D7;                    // The GPIO number of the pin where the switch is connected.
 const int PIN_Game_SWITCH_FIRE = D7;                    // The GPIO number of the pin where the switch is connected.
+const int WS2812BPIN =D4;
 const bool AutoFireON = true;

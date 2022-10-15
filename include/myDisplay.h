@@ -413,6 +413,11 @@ void draw(void)
 void initDisplay(void)
 {
     u8g2.begin();
+
+    u8g2.clearBuffer();
+
+    u8g2.drawXBMP(0, 0, 128, 64, BootImg);
+    u8g2.sendBuffer();
 }
 
 void Display(void)
@@ -439,7 +444,7 @@ void Display(void)
 /* button setup for Arduboy Production */
 
 #define ST_FP 4
-bool gameover=false;
+bool gameover = false;
 /* object types */
 struct _st_ot_struct
 {
@@ -1696,7 +1701,7 @@ void st_Draw(uint8_t fps)
         u8g2_DrawStr(st_u8g2, 75, u8g_height_minus_one - (st_u8g2->height - 6) / 2, st_itoa(st_highscore));
         // dog_SetHLine(st_to_diff_cnt, st_to_diff_cnt+10, (st_u8g2->height-6)/2-1);
         u8g2_DrawHLine(st_u8g2, st_to_diff_cnt, u8g_height_minus_one - (st_u8g2->height - 6) / 2 + 1, 11);
-        gameover=true;
+        gameover = true;
         break;
     }
 }
@@ -1707,7 +1712,7 @@ void st_SetupInGame(void)
     st_player_points_delayed = 0;
     st_difficulty = 1;
     st_to_diff_cnt = 0;
-    gameover=false;
+    gameover = false;
     st_ClrObjs();
     st_NewPlayer();
     /* st_InitBrick1(); */
@@ -1857,15 +1862,52 @@ void SpaceTrash()
         {
             y--;
         }
-    } while (!digitalRead(PIN_SWITCH)&&!gameover);
+    } while (!digitalRead(PIN_SWITCH) && !gameover);
 }
+int cnt_logo = 0;
+void drawSmiley()
+{
 
-void drawLogo(){
     u8g2.clearBuffer();
-    u8g2.drawXBMP(0, 0, 127, 63, jurid_logo_mono);
+    switch (cnt_logo % 5)
+    {
+    case 0:
+    u8g2.drawXBMP(0, 0, 127, 63, Smiley_A);break;
+    case 1:
+    u8g2.drawXBMP(0, 0, 127, 63, Smiley_B);break;
+    case 2:
+    u8g2.drawXBMP(0, 0, 127, 63, Smiley_C);break;
+    case 3:
+    u8g2.drawXBMP(0, 0, 127, 63, Smiley_D);break;
+    case 4:
+    u8g2.drawXBMP(0, 0, 127, 63, Smiley_F);break;
+    default:
+    break;
+    }
     u8g2.sendBuffer();
+    cnt_logo++;
 }
-void clearDisplay(){
+void drawLogo()
+{
+    u8g2.clearBuffer();
+    switch (cnt_logo % 4)
+    {
+    case 0:
+    u8g2.drawXBMP(0, 0, 127, 63, logo_jurid);break;
+    case 1:
+    u8g2.drawXBMP(0, 0, 127, 63, logo_honeywell);break;
+    case 2:
+    u8g2.drawXBMP(0, 0, 127, 63, logo_FederalMogul);break;
+    case 3:
+    u8g2.drawXBMP(0, 0, 127, 63, logo_Dr1v);break;
+    default:
+    break;
+    }
+    u8g2.sendBuffer();
+    cnt_logo++;
+}
+void clearDisplay()
+{
     u8g2.clearBuffer();
     u8g2.sendBuffer();
 }

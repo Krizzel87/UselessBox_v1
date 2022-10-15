@@ -41,11 +41,41 @@ void initSerial()
   Serial.println();
   Serial.println("Initializing serial connection DONE.");
 }
+StatusNeoPixel my_bg_color;
 
+void initWS()
+{
+  my_bg_color.setPin(WS2812BPIN, 1, 500);
+}
+void Ws_Off()
+{
+  my_bg_color.turnOff();
+}
+void Ws_On()
+{
+  my_bg_color.turnOn();
+}
+
+void WS_ranbow_flicker(){
+  my_bg_color.theaterChaseRainbow(50);
+}
+void WS_ranbow_flicker_slow(){
+  my_bg_color.theaterChaseRainbow(250);
+}
+void WS_ranbow(){
+  my_bg_color.rainbow(10);
+}
+void WS_ranbow_fast(){
+  my_bg_color.rainbow(1);
+}
+void WS_change_Color(){
+  my_bg_color.change_Color();
+}
 void setup()
 {
   initSerial();
   initDisplay();
+  initWS();
   initServos();
   initLed();
   initSensor();
@@ -131,7 +161,7 @@ void runFastThenClap()
 void runOpenCloseThenFast()
 {
   openLidSlow();
-  delay(2000);
+  WS_ranbow_flicker();
   closeLidSlow();
   delay(2000);
   flipSwitchFast();
@@ -149,7 +179,7 @@ void runPeekThenFast()
 void runFastWithDelay()
 {
   openLidSlow();
-  delay(4000);
+  WS_ranbow();
   flipSwitchFast();
   closeLidFast();
 }
@@ -189,19 +219,23 @@ void run()
     openLidSlow();
     SpaceTrash();
     clapLid();
+    drawSmiley();
     clapLid();
+    drawSmiley();
     clapLid();
+    drawSmiley();
     clapLid();
+    drawSmiley();
+    delay(500);
     clearDisplay();
     break;
   case 1:
     runSlow();
     monitorSensor = true;
-    drawLogo();
+
     break;
   case 2:
     runWaitThenFast();
-    
     clearDisplay();
     break;
   case 3:
@@ -261,6 +295,10 @@ void loop()
     run();
     lasttime = now;
     isLidOpen = false;
+
+    clearDisplay();
+    Ws_Off();
+    closeLidFast();
     led.turnOff();
   }
   else
@@ -270,9 +308,10 @@ void loop()
       Serial.println(inRange);
       if (!isLidOpen && monitorSensor)
       {
-
+        drawLogo();
         changeTypeLid();
         openLidFast();
+        WS_change_Color();
         isLidOpen = true;
         delay(250);
       }
@@ -281,12 +320,15 @@ void loop()
     {
       if (isLidOpen)
       {
+        Ws_Off();
         closeLidFast();
+        clearDisplay();
         isLidOpen = false;
       }
     }
   }
   inRange = sensor.isInRange();
   lastSwitchState = switchState;
+
   delay(10);
 }
