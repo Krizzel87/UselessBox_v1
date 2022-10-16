@@ -45,15 +45,10 @@ void initSerial()
 StatusRGBLed RGB;
 void initRGB()
 {
-  RGB.init(WS2812BPIN,1,500);
+  RGB.init(WS2812BPIN, 1, 500);
+  RGB.Green();
+  delay(500);  
   RGB.turnOff();
-  delay(500);
- // RGB.Red();
-  delay(500);
-  //RGB.Blue();
-  delay(500);
-RGB.Green();
-  delay(500);
 }
 
 uint8_t c[10][3] = {{0, 0, 64}, {0, 0, 128}, {0, 0, 192}, {0, 0, 255}, {0, 64, 192}, {0, 128, 128}, {0, 192, 64}, {0, 255, 0}, {128, 128, 0}, {255, 0, 0}};
@@ -370,6 +365,7 @@ void loop()
       delay(10);
       if (!isLidOpen && monitorSensor)
       {
+        RGB.Green();
         drawLogo();
         changeTypeLid();
         openLidFast();
@@ -382,6 +378,8 @@ void loop()
       if (isLidOpen)
       {
         closeLidFast();
+
+        RGB.turnOff();
         clearDisplay();
         isLidOpen = false;
       }

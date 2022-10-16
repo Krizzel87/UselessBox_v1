@@ -42,22 +42,7 @@ void StatusRGBLed::init(int pin, int numpixels, long delayval)
     pixels.begin(); // INITIALIZE NeoPixel strip object (REQUIRED)
 }
 
-void StatusRGBLed::Red()
-{
-    pixels.clear(); // Set all pixel colors to 'off'
 
-    // The first NeoPixel in a strand is #0, second is 1, all the way up
-    // to the count of pixels minus one.
-    for (int i = 0; i < _numpixels; i++)
-    { // For each pixel...
-
-        // pixels.Color() takes RGB values, from 0,0,0 up to 255,255,255
-        // Here we're using a moderately bright green color:
-        pixels.setPixelColor(i, pixels.Color(150, 0, 0));
-        pixels.show();    // Send the updated pixel colors to the hardware.
-        delay(_delayval); // Pause before next pass through loop
-    }
-}
 void StatusRGBLed::Green()
 {
     pixels.clear(); // Set all pixel colors to 'off'
@@ -70,22 +55,6 @@ void StatusRGBLed::Green()
         // pixels.Color() takes RGB values, from 0,0,0 up to 255,255,255
         // Here we're using a moderately bright green color:
         pixels.setPixelColor(i, pixels.Color(0, 150, 0));
-        pixels.show();    // Send the updated pixel colors to the hardware.
-        delay(_delayval); // Pause before next pass through loop
-    }
-}
-void StatusRGBLed::Blue()
-{
-    pixels.clear(); // Set all pixel colors to 'off'
-
-    // The first NeoPixel in a strand is #0, second is 1, all the way up
-    // to the count of pixels minus one.
-    for (int i = 0; i < _numpixels; i++)
-    { // For each pixel...
-
-        // pixels.Color() takes RGB values, from 0,0,0 up to 255,255,255
-        // Here we're using a moderately bright green color:
-        pixels.setPixelColor(i, pixels.Color(150, 0, 0));
         pixels.show();    // Send the updated pixel colors to the hardware.
         delay(_delayval); // Pause before next pass through loop
     }
