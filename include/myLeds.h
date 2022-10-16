@@ -52,9 +52,13 @@ public:
   void theaterChase(uint32_t color, int wait);
   void rainbow(int wait);
   void theaterChaseRainbow(int wait);
+  void setBrightness(uint32_t brightness);
+
+  void setAlarmColour(int colour, int min, int max);
+
 private:
-  uint8_t _pin;
-  uint8_t _numpixel;
+  int _pin;
+  int _numpixel;
   Adafruit_NeoPixel _pixels;
   unsigned long int _delayval;
 };
@@ -88,6 +92,92 @@ void StatusNeoPixel::setPin(uint8_t pin, uint8_t numpixel, unsigned long int del
   _pixels.clear();
   _pixels.show();
 }
+
+void StatusNeoPixel::setBrightness(uint32_t brightness)
+{
+  _pixels.setBrightness(brightness);
+};
+
+void StatusNeoPixel::setAlarmColour(int colour, int min = 125, int max = 255)
+{
+  uint8 r = 0;
+  uint8 g = 0;
+  uint8 b = 0;
+  int range = max - min;
+
+  float valvue = float(colour - min);
+  float poly[10] = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
+  float step = round(range / 10);
+  for (int i = 0; i < 10; i++)
+  {
+    poly[i] = i * step;
+  }
+
+  if (valvue > poly[0] && valvue <= poly[1])
+  {
+    r = 0;
+    g = 0;
+    b = 127;
+  }
+  else if (valvue > poly[1] && valvue <= poly[2])
+  {
+    r = 0;
+    g = 0;
+    b = 255;
+  }
+  else if (valvue > poly[2] && valvue <= poly[3])
+  {
+    r = 0;
+    g = 127;
+    b = 127;
+  }
+  else if (valvue > poly[3] && valvue <= poly[4])
+  {
+    r = 0;
+    g = 191;
+    b = 63;
+  }
+  else if (valvue > poly[4] && valvue <= poly[5])
+  {
+    r = 0;
+    g = 255;
+    b = 0;
+  }
+  else if (valvue > poly[5] && valvue <= poly[6])
+  {
+    r = 63;
+    g = 191;
+    b = 0;
+  }
+  else if (valvue > poly[6] && valvue <= poly[7])
+  {
+    r = 127;
+    g = 127;
+    b = 0;
+  }
+  else if (valvue > poly[7] && valvue <= poly[8])
+  {
+    r = 191;
+    g = 63;
+    b = 0;
+  }
+  else if (valvue > poly[8] && valvue <= poly[9])
+  {
+    r = 191;
+    g = 0;
+    b = 0;
+  }else if (valvue > poly[9])
+  {
+    r = 255;
+    g = 0;
+    b = 0;
+  }
+
+  _pixels.setPixelColor(0, r, g, b);
+  _pixels.setBrightness(32);
+  _pixels.show();
+  delay(20);
+};
 
 void StatusNeoPixel::turnOff()
 {
@@ -172,13 +262,14 @@ void StatusNeoPixel::rainbow(int wait)
 }
 
 // Rainbow-enhanced theater marquee. Pass delay time (in ms) between frames.
+// Rainbow-enhanced theater marquee. Pass delay time (in ms) between frames.
 void StatusNeoPixel::theaterChaseRainbow(int wait)
 {
   int firstPixelHue = 0; // First pixel starts at red (hue 0)
   for (int a = 0; a < 30; a++)
   { // Repeat 30 times...
     for (int b = 0; b < 3; b++)
-    {                 //  'b' counts from 0 to 2...
+    {                  //  'b' counts from 0 to 2...
       _pixels.clear(); //   Set all pixels in RAM to 0 (off)
       // 'c' counts up from 'b' to end of pixels in increments of 3...
       for (int c = b; c < _pixels.numPixels(); c += 3)
@@ -188,12 +279,11 @@ void StatusNeoPixel::theaterChaseRainbow(int wait)
         // of the pixels (pixels.numPixels() steps):
         int hue = firstPixelHue + c * 65536L / _pixels.numPixels();
         uint32_t color = _pixels.gamma32(_pixels.ColorHSV(hue)); // hue -> RGB
-        _pixels.setPixelColor(c, color);                        // Set pixel 'c' to value 'color'
+        _pixels.setPixelColor(c, color);                         // Set pixel 'c' to value 'color'
       }
-      _pixels.show();               // Update pixels with new contents
+      _pixels.show();              // Update pixels with new contents
       delay(wait);                 // Pause for a moment
       firstPixelHue += 65536 / 90; // One cycle of color wheel over 90 frames
     }
   }
 }
-

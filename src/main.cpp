@@ -51,26 +51,39 @@ void Ws_Off()
 {
   my_bg_color.turnOff();
 }
-void Ws_On()
-{
-  my_bg_color.turnOn();
-}
 
-void WS_ranbow_flicker(){
+void WS_ranbow_flicker()
+{
   my_bg_color.theaterChaseRainbow(50);
 }
-void WS_ranbow_flicker_slow(){
+void WS_ranbow_flicker_slow()
+{
   my_bg_color.theaterChaseRainbow(250);
 }
-void WS_ranbow(){
+void WS_ranbow()
+{
   my_bg_color.rainbow(10);
 }
-void WS_ranbow_fast(){
+void WS_ranbow_fast()
+{
   my_bg_color.rainbow(1);
 }
-void WS_change_Color(){
+void WS_change_Color()
+{
   my_bg_color.change_Color();
 }
+
+void WS_Alarm()
+{
+  int valvue = sensor.getProximity();
+  while (valvue<254)
+  {
+    my_bg_color.setAlarmColour(valvue);
+    delay(10);
+    valvue = sensor.getProximity();
+  };
+}
+
 void setup()
 {
   initSerial();
@@ -210,24 +223,31 @@ void changeTypeSwitchBouncing()
 {
   switchServo.changeEasingBouncing();
 }
-
+void clappingSmileys()
+{
+  drawSmileyStart();
+  clapLid();
+  drawSmiley();
+  clapLid();
+  drawSmiley();
+  clapLid();
+  drawSmiley();
+  clapLid();
+  drawSmiley();
+  delay(500);
+  clearDisplay();
+}
 void run()
 {
   switch (playCount % 10)
   {
   case 0:
     openLidSlow();
+
+    WS_Alarm();
     SpaceTrash();
-    clapLid();
-    drawSmiley();
-    clapLid();
-    drawSmiley();
-    clapLid();
-    drawSmiley();
-    clapLid();
-    drawSmiley();
-    delay(500);
-    clearDisplay();
+    clappingSmileys();
+    runFast();
     break;
   case 1:
     runSlow();
@@ -262,6 +282,11 @@ void run()
     monitorSensor = false;
     break;
   case 9:
+
+    clapLid();
+    delay(500);
+    openLidSlow();
+    WS_Alarm();
     runHalf();
     break;
 
@@ -305,7 +330,7 @@ void loop()
   {
     if (inRange)
     {
-      Serial.println(inRange);
+      delay(10);
       if (!isLidOpen && monitorSensor)
       {
         drawLogo();

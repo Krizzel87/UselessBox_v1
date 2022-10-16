@@ -1865,6 +1865,11 @@ void SpaceTrash()
     } while (!digitalRead(PIN_SWITCH) && !gameover);
 }
 int cnt_logo = 0;
+void drawSmileyStart()
+{
+    cnt_logo = 0;
+}
+
 void drawSmiley()
 {
 
@@ -1872,17 +1877,22 @@ void drawSmiley()
     switch (cnt_logo % 5)
     {
     case 0:
-    u8g2.drawXBMP(0, 0, 127, 63, Smiley_A);break;
+        u8g2.drawXBMP(0, 0, 127, 63, Smiley_A);
+        break;
     case 1:
-    u8g2.drawXBMP(0, 0, 127, 63, Smiley_B);break;
+        u8g2.drawXBMP(0, 0, 127, 63, Smiley_B);
+        break;
     case 2:
-    u8g2.drawXBMP(0, 0, 127, 63, Smiley_C);break;
+        u8g2.drawXBMP(0, 0, 127, 63, Smiley_C);
+        break;
     case 3:
-    u8g2.drawXBMP(0, 0, 127, 63, Smiley_D);break;
+        u8g2.drawXBMP(0, 0, 127, 63, Smiley_D);
+        break;
     case 4:
-    u8g2.drawXBMP(0, 0, 127, 63, Smiley_F);break;
+        u8g2.drawXBMP(0, 0, 127, 63, Smiley_F);
+        break;
     default:
-    break;
+        break;
     }
     u8g2.sendBuffer();
     cnt_logo++;
@@ -1893,15 +1903,19 @@ void drawLogo()
     switch (cnt_logo % 4)
     {
     case 0:
-    u8g2.drawXBMP(0, 0, 127, 63, logo_jurid);break;
+        u8g2.drawXBMP(0, 0, 127, 63, logo_jurid);
+        break;
     case 1:
-    u8g2.drawXBMP(0, 0, 127, 63, logo_honeywell);break;
+        u8g2.drawXBMP(0, 0, 127, 63, logo_honeywell);
+        break;
     case 2:
-    u8g2.drawXBMP(0, 0, 127, 63, logo_FederalMogul);break;
+        u8g2.drawXBMP(0, 0, 127, 63, logo_FederalMogul);
+        break;
     case 3:
-    u8g2.drawXBMP(0, 0, 127, 63, logo_Dr1v);break;
+        u8g2.drawXBMP(0, 0, 127, 63, logo_Dr1v);
+        break;
     default:
-    break;
+        break;
     }
     u8g2.sendBuffer();
     cnt_logo++;
