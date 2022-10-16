@@ -10,9 +10,10 @@
 #include "myAPDS9986.h"
 #include "myLeds.h"
 #include "myDisplay.h"
+#include "myRGB.h"
 
 int lastSwitchState = 0;
-long playCount = 0;
+long playCount = 1;
 bool isLidOpen = false;
 bool monitorSensor = false;
 
@@ -41,46 +42,83 @@ void initSerial()
   Serial.println();
   Serial.println("Initializing serial connection DONE.");
 }
-StatusNeoPixel my_bg_color;
-
-void initWS()
+StatusRGBLed RGB;
+void initRGB()
 {
-  my_bg_color.setPin(WS2812BPIN, 1, 500);
-}
-void Ws_Off()
-{
-  my_bg_color.turnOff();
-}
-
-void WS_ranbow_flicker()
-{
-  my_bg_color.theaterChaseRainbow(50);
-}
-void WS_ranbow_flicker_slow()
-{
-  my_bg_color.theaterChaseRainbow(250);
-}
-void WS_ranbow()
-{
-  my_bg_color.rainbow(10);
-}
-void WS_ranbow_fast()
-{
-  my_bg_color.rainbow(1);
-}
-void WS_change_Color()
-{
-  my_bg_color.change_Color();
+  RGB.init(WS2812BPIN,1,500);
+  RGB.turnOff();
+  delay(500);
+ // RGB.Red();
+  delay(500);
+  //RGB.Blue();
+  delay(500);
+RGB.Green();
+  delay(500);
 }
 
-void WS_Alarm()
+uint8_t c[10][3] = {{0, 0, 64}, {0, 0, 128}, {0, 0, 192}, {0, 0, 255}, {0, 64, 192}, {0, 128, 128}, {0, 192, 64}, {0, 255, 0}, {128, 128, 0}, {255, 0, 0}};
+void setAlarmColour(uint16_t colour, int min = 120, int max = 255)
 {
-  int valvue = sensor.getProximity();
-  while (valvue<254)
+  uint8_t r = 0;
+  uint8_t g = 0;
+  uint8_t b = 0;
+  uint8_t range = max - min;
+  int16_t valvue = int(colour - min);
+  int16_t poly[10] = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
+  uint8_t step = round(range / 10);
+  Serial.print("range: ");
+  Serial.print(range);
+  Serial.print("\tvalvue: ");
+  Serial.print(valvue);
+  Serial.print("\tstep: ");
+  Serial.print(step);
+  uint8_t i = 0;
+
+  for (i = 0; i < 10; i++)
   {
-    my_bg_color.setAlarmColour(valvue);
-    delay(10);
+    poly[i] = round(i * step);
+  }
+  if (valvue < poly[0])
+  {
+    r = c[0][0];
+    g = c[0][1];
+    b = c[0][2];
+  }
+  for (i = 0; i < 9; i++)
+  {
+    if (valvue >= poly[i] && valvue < poly[i + 1])
+    {
+      r = c[i][0];
+      g = c[i][1];
+      b = c[i][2];
+      break;
+    }
+  }
+  if (valvue >= poly[9])
+  {
+    r = c[9][0];
+    g = c[9][1];
+    b = c[9][2];
+  }
+
+  Serial.print("\tcolour: ");
+  Serial.print(r);
+  Serial.print("\t ");
+  Serial.print(g);
+  Serial.print("\t ");
+  Serial.print(b);
+  Serial.print("\ti ");
+  Serial.println(i);
+}
+
+void Range_Alarm()
+{
+  int valvue = 0;
+  while (valvue <= 254)
+  {
     valvue = sensor.getProximity();
+    setAlarmColour(valvue);
+    delay(50);
   };
 }
 
@@ -88,7 +126,7 @@ void setup()
 {
   initSerial();
   initDisplay();
-  initWS();
+  initRGB();
   initServos();
   initLed();
   initSensor();
@@ -174,7 +212,7 @@ void runFastThenClap()
 void runOpenCloseThenFast()
 {
   openLidSlow();
-  WS_ranbow_flicker();
+  delay(2000);
   closeLidSlow();
   delay(2000);
   flipSwitchFast();
@@ -192,7 +230,7 @@ void runPeekThenFast()
 void runFastWithDelay()
 {
   openLidSlow();
-  WS_ranbow();
+  delay(4000);
   flipSwitchFast();
   closeLidFast();
 }
@@ -244,7 +282,7 @@ void run()
   case 0:
     openLidSlow();
 
-    WS_Alarm();
+    Range_Alarm();
     SpaceTrash();
     clappingSmileys();
     runFast();
@@ -286,7 +324,7 @@ void run()
     clapLid();
     delay(500);
     openLidSlow();
-    WS_Alarm();
+    Range_Alarm();
     runHalf();
     break;
 
@@ -322,7 +360,6 @@ void loop()
     isLidOpen = false;
 
     clearDisplay();
-    Ws_Off();
     closeLidFast();
     led.turnOff();
   }
@@ -336,7 +373,6 @@ void loop()
         drawLogo();
         changeTypeLid();
         openLidFast();
-        WS_change_Color();
         isLidOpen = true;
         delay(250);
       }
@@ -345,7 +381,6 @@ void loop()
     {
       if (isLidOpen)
       {
-        Ws_Off();
         closeLidFast();
         clearDisplay();
         isLidOpen = false;

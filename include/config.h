@@ -1,10 +1,13 @@
+#ifndef config_H
+#define config_H
+
 #include <Arduino.h>
 const char *APP_VERSION = "0.0.1";
 
 #ifndef LED_BUILTIN
 #define LED_BUILTIN D4
 #endif
-#define DEBUG_APDS
+//#define DEBUG_APDS
 const int PIN_LID_SERVO = D8;                 // The GPIO number of the pin where the lid opener servo is connected.
 const int PIN_SWITCH_SERVO = D0;              // The GPIO number of the pin where the switch manipulator servo is connected.
 const int PIN_SWITCH = D7;                    // The GPIO number of the pin where the switch is connected.
@@ -23,3 +26,4 @@ const int PIN_Game_SWITCH_DOWN = D7;                    // The GPIO number of th
 const int PIN_Game_SWITCH_FIRE = D7;                    // The GPIO number of the pin where the switch is connected.
 const int WS2812BPIN =D4;
 const bool AutoFireON = true;
+#endif
