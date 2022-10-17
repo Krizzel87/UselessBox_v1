@@ -13,9 +13,11 @@
 #include "myRGB.h"
 
 int lastSwitchState = 0;
-long playCount = 1;
+long playCount = 0;
 bool isLidOpen = false;
 bool monitorSensor = false;
+bool lightsActivated = true;
+bool OledActivated = true;
 
 SpeedServo lidServo;
 SpeedServo switchServo;
@@ -42,16 +44,11 @@ void initSerial()
   Serial.println();
   Serial.println("Initializing serial connection DONE.");
 }
-StatusRGBLed RGB;
-void initRGB()
-{
-  RGB.init(WS2812BPIN, 1, 500);
-  RGB.Green();
-  delay(500);  
-  RGB.turnOff();
-}
 
-uint8_t c[10][3] = {{0, 0, 64}, {0, 0, 128}, {0, 0, 192}, {0, 0, 255}, {0, 64, 192}, {0, 128, 128}, {0, 192, 64}, {0, 255, 0}, {128, 128, 0}, {255, 0, 0}};
+unsigned long int StartTime;
+unsigned long int WaitDuration = 1000;
+bool started = false;
+const uint8_t c[10][3] = {{0, 0, 128}, {0, 0, 255}, {0, 64, 192}, {0, 128, 128}, {0, 192, 64}, {0, 255, 0}, {64, 192, 0}, {128, 128, 0}, {192, 64, 0}, {255, 0, 0}};
 void setAlarmColour(uint16_t colour, int min = 120, int max = 255)
 {
   uint8_t r = 0;
@@ -95,7 +92,20 @@ void setAlarmColour(uint16_t colour, int min = 120, int max = 255)
     g = c[9][1];
     b = c[9][2];
   }
-
+  if (i == 5)
+  {
+    if (!started)
+    {
+      started = true;
+      StartTime = millis();
+    }
+    if (millis() > StartTime + WaitDuration)
+      SpaceTrash();
+  }
+  else
+  {
+    started = false;
+  }
   Serial.print("\tcolour: ");
   Serial.print(r);
   Serial.print("\t ");
@@ -104,6 +114,12 @@ void setAlarmColour(uint16_t colour, int min = 120, int max = 255)
   Serial.print(b);
   Serial.print("\ti ");
   Serial.println(i);
+
+  if (lightsActivated)
+  {
+    pixels.setPixelColor(0, pixels.Color(r, g, b));
+    pixels.show(); // Send the updated pixel colors to the hardware.
+  }
 }
 
 void Range_Alarm()
@@ -113,8 +129,11 @@ void Range_Alarm()
   {
     valvue = sensor.getProximity();
     setAlarmColour(valvue);
-    delay(50);
+    delay(10);
   };
+
+  if (lightsActivated)
+    RGB_Off();
 }
 
 void setup()
@@ -122,6 +141,7 @@ void setup()
   initSerial();
   initDisplay();
   initRGB();
+  RGBtest();
   initServos();
   initLed();
   initSensor();
@@ -129,6 +149,8 @@ void setup()
 
   Serial.printf("Application version: %s\n", APP_VERSION);
   Serial.println("Setup completed.");
+
+  clearDisplay();
 }
 
 void runHalf()
@@ -258,16 +280,34 @@ void changeTypeSwitchBouncing()
 }
 void clappingSmileys()
 {
-  drawSmileyStart();
+  if (OledActivated)
+    drawSmileyStart();
+
+  if (lightsActivated)
+    RGB_Green();
   clapLid();
-  drawSmiley();
+  if (OledActivated)
+    drawSmiley();
+  if (lightsActivated)
+    RGB_Cyan();
   clapLid();
-  drawSmiley();
+  if (OledActivated)
+    drawSmiley();
+  if (lightsActivated)
+    RGB_Blue();
   clapLid();
-  drawSmiley();
+  if (OledActivated)
+    drawSmiley();
+  if (lightsActivated)
+    RGB_Magenta();
   clapLid();
-  drawSmiley();
+  if (OledActivated)
+    drawSmiley();
+  if (lightsActivated)
+    RGB_Red();
   delay(500);
+  if (lightsActivated)
+    RGB_Off();
   clearDisplay();
 }
 void run()
@@ -276,11 +316,11 @@ void run()
   {
   case 0:
     openLidSlow();
-
+    runSlow();
     Range_Alarm();
-    SpaceTrash();
     clappingSmileys();
     runFast();
+    closeLidSlow();
     break;
   case 1:
     runSlow();
@@ -302,6 +342,7 @@ void run()
   case 5:
     runOpenCloseThenFast();
     monitorSensor = false;
+
     break;
   case 6:
     runPeekThenFast();
@@ -313,6 +354,7 @@ void run()
   case 8:
     runClap();
     monitorSensor = false;
+
     break;
   case 9:
 
@@ -326,7 +368,11 @@ void run()
   default:
     break;
   }
+  if (playCount >= 10)
+    lightsActivated = true;
 
+  if (playCount >= 15)
+    OledActivated = true;
   playCount++;
 }
 unsigned long now, lasttime = 0;
@@ -365,10 +411,12 @@ void loop()
       delay(10);
       if (!isLidOpen && monitorSensor)
       {
-        RGB.Green();
-        drawLogo();
+        if (OledActivated)
+          drawLogo();
         changeTypeLid();
         openLidFast();
+        if (lightsActivated)
+          RGB_RandomColour();
         isLidOpen = true;
         delay(250);
       }
@@ -378,12 +426,18 @@ void loop()
       if (isLidOpen)
       {
         closeLidFast();
-
-        RGB.turnOff();
+        if (lightsActivated)
+          RGB_Off();
         clearDisplay();
         isLidOpen = false;
       }
     }
+  }
+  if (!isLidOpen && !monitorSensor)
+  {
+    if (lightsActivated)
+      RGB_Off();
+    clearDisplay();
   }
   inRange = sensor.isInRange();
   lastSwitchState = switchState;
