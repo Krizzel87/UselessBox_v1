@@ -66,7 +66,7 @@ void RGB_Random()
 }
 void RGB_RandomColour()
 {
-    switch (millis() % 6)
+    switch (millis() % 7)
     {
     case 0:
         pixels.setPixelColor(0, pixels.Color(0, random(0, 255), random(0, 255)));
@@ -86,6 +86,8 @@ void RGB_RandomColour()
     case 5:
         pixels.setPixelColor(0, pixels.Color(0, random(0, 255), 0));
         break;
+    case 6:
+    pixels.setPixelColor(0, pixels.Color(random(0, 255), random(0, 255), random(0, 255)));break;
     default:
         break;
     }
