@@ -2,7 +2,7 @@
 #define config_H
 
 #include <Arduino.h>
-const char *APP_VERSION = "0.0.1";
+const char *APP_VERSION = "1.3.1";
 
 #ifndef LED_BUILTIN
 #define LED_BUILTIN D4
@@ -24,6 +24,6 @@ const int SWITCH_HALF_POSITION = 90;
 const int PIN_Game_SWITCH_UP = D7;                    // The GPIO number of the pin where the switch is connected.
 const int PIN_Game_SWITCH_DOWN = D7;                    // The GPIO number of the pin where the switch is connected.
 const int PIN_Game_SWITCH_FIRE = D7;                    // The GPIO number of the pin where the switch is connected.
-const int WS2812BPIN =D4;
+const int WS2812BPIN =D3;
 const bool AutoFireON = true;
 #endif

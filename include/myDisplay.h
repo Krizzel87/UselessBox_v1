@@ -1712,6 +1712,7 @@ void st_SetupInGame(void)
     st_player_points_delayed = 0;
     st_difficulty = 1;
     st_to_diff_cnt = 0;
+    if(gameover)
     gameover = false;
     st_ClrObjs();
     st_NewPlayer();
@@ -1836,10 +1837,11 @@ void st_Step(uint8_t player_pos, uint8_t is_auto_fire, uint8_t is_fire)
 uint8_t a;
 uint8_t b;
 uint8_t y = 128;
-
+bool pinstateStart = false;
 void SpaceTrash()
 {
-
+    gameover = false;
+    bool pinstateStart = digitalRead(PIN_SWITCH);
     u8g2.setFont(u8g2_font_6x10_tr);
     u8g2.setFontDirection(0);
     u8g2.setFontRefHeightAll();
@@ -1862,7 +1864,8 @@ void SpaceTrash()
         {
             y--;
         }
-    } while (!digitalRead(PIN_SWITCH) && !gameover);
+
+    } while (!(pinstateStart != digitalRead(PIN_SWITCH)) && !gameover);
 }
 int cnt_logo = 0;
 void drawSmileyStart()

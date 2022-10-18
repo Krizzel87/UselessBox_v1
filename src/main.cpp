@@ -13,7 +13,7 @@
 #include "myRGB.h"
 
 int lastSwitchState = 0;
-long playCount = 0;
+long playCount = 9;
 bool isLidOpen = false;
 bool monitorSensor = false;
 bool lightsActivated = true;
@@ -164,24 +164,33 @@ void runHalf()
 void openLidSlow()
 {
   lidServo.moveSlowTo(LID_END_POSITION);
+  isLidOpen = true;
 }
 
 void openLidFast()
 {
+  lidServo.set_Fast_MOVE_DELAY(120);
   lidServo.moveFastTo(LID_END_POSITION);
+
+  isLidOpen = true;
 }
 void openLid()
 {
   lidServo.moveTo(LID_END_POSITION);
+
+  isLidOpen = true;
 }
 void closeLidSlow()
 {
   lidServo.moveSlowTo(LID_START_POSITION);
+  isLidOpen = false;
 }
 
 void closeLidFast()
 {
+  lidServo.set_Fast_MOVE_DELAY(120);
   lidServo.moveFastTo(LID_START_POSITION);
+  isLidOpen = false;
 }
 
 void clapLid()
@@ -333,6 +342,7 @@ void run()
     break;
   case 3:
     runFast();
+
     monitorSensor = false;
     break;
   case 4:
@@ -368,16 +378,34 @@ void run()
   default:
     break;
   }
+
+  if (monitorSensor)
+  {
+    Serial.println("Activate RangeSensor");
+  }
+  else
+  {
+    Serial.println("Deactivate RangeSensor");
+  }
+
   if (playCount >= 10)
-    lightsActivated = true;
+    Serial.println("Activate RGB Lights");
+  lightsActivated = true;
 
   if (playCount >= 15)
-    OledActivated = true;
+    Serial.println("Activate Oled");
+  OledActivated = true;
   playCount++;
+
+  if (isLidOpen || !monitorSensor)
+    RGB_Off();
 }
 unsigned long now, lasttime = 0;
 unsigned long duration = 12000;
 bool inRange = false;
+unsigned long RangePrevious = 0;
+unsigned long RangeInterval = 5000;
+bool ActivateRainbow = false;
 void loop()
 {
 
@@ -395,6 +423,9 @@ void loop()
 
   if (isSwitchTurnedOn)
   {
+    Serial.print("Running ");
+    Serial.print(playCount);
+    Serial.println(". Mode");
     led.turnOn();
     run();
     lasttime = now;
@@ -411,34 +442,50 @@ void loop()
       delay(10);
       if (!isLidOpen && monitorSensor)
       {
+        Serial.println("in rang opening lid");
         if (OledActivated)
           drawLogo();
         changeTypeLid();
         openLidFast();
         if (lightsActivated)
           RGB_RandomColour();
-        isLidOpen = true;
         delay(250);
+        RangePrevious = millis();
+        ActivateRainbow = false;
+      }
+      if (isLidOpen)
+      {
+        unsigned long currentMillisRange = millis(); //  Update current time
+        if ((currentMillisRange - RangePrevious) >= RangeInterval)
+        { //  Check for expired time
+          RangePrevious = currentMillisRange;
+          ActivateRainbow = true;
+        }
+        if (ActivateRainbow)
+          RGB_NoDelay_Singel_rainbow();
       }
     }
-    else
+    else if (isLidOpen && !monitorSensor)
+    {
+
+      Serial.println("not in range isLidOpen, !monitorSensor");
+      if (lightsActivated)
+        RGB_Off();
+    }
+    else // not in Range
     {
       if (isLidOpen)
       {
+        Serial.println("not in range closing lid");
         closeLidFast();
         if (lightsActivated)
           RGB_Off();
         clearDisplay();
-        isLidOpen = false;
+        delay(100);
       }
     }
   }
-  if (!isLidOpen && !monitorSensor)
-  {
-    if (lightsActivated)
-      RGB_Off();
-    clearDisplay();
-  }
+
   inRange = sensor.isInRange();
   lastSwitchState = switchState;
 

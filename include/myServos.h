@@ -6,24 +6,25 @@ class SpeedServo
 {
 public:
   void attach(uint8_t pin, int startPos);
+  void set_SLOW_MOVE_DELAY(int speed);
+  void set_Fast_MOVE_DELAY(int speed);
+  int get_SLOW_MOVE_DELAY();
+  int get_Fast_MOVE_DELAY();
   void moveNowTo(int position);
   void moveFastTo(int position);
   void moveSlowTo(int position);
   void moveTo(int position);
-  
+
   void changeEasing();
   void changeEasingBouncing();
-  
-
   ServoEasing _servo;
 
 private:
   int _lastPosition;
-  void _moveTo(int newPosition, unsigned long stepDelay);
+  void _moveTo(int newPosition, int stepDelay);
+  uint_fast16_t SLOW_MOVE_DELAY = 90;
+  uint_fast16_t Fast_MOVE_DELAY = 360;
 };
-
-const uint_fast16_t SLOW_MOVE_DELAY = 45;
-const uint_fast16_t Fast_MOVE_DELAY = 180;
 
 void SpeedServo::attach(uint8_t pin, int startPos)
 {
@@ -32,19 +33,38 @@ void SpeedServo::attach(uint8_t pin, int startPos)
   _servo.write(startPos);
 }
 
+void SpeedServo::set_SLOW_MOVE_DELAY(int speed)
+{
+  SLOW_MOVE_DELAY = speed;
+};
+void SpeedServo::set_Fast_MOVE_DELAY(int speed)
+{
+  Fast_MOVE_DELAY = speed;
+};
+int SpeedServo::get_SLOW_MOVE_DELAY()
+{
+  return SLOW_MOVE_DELAY;
+};
+int SpeedServo::get_Fast_MOVE_DELAY()
+{
+  return Fast_MOVE_DELAY;
+};
+
 // Valid position: 0-180.
 void SpeedServo::moveNowTo(int newPosition)
 {
   _lastPosition = newPosition;
   _servo.write(newPosition);
 }
-  void SpeedServo::moveTo(int newPosition){
+void SpeedServo::moveTo(int newPosition)
+{
   _servo.easeTo(newPosition);
-  }
+}
 // Valid position: 0-180.
 void SpeedServo::moveFastTo(int newPosition)
 {
   _moveTo(newPosition, Fast_MOVE_DELAY);
+  delay(10);
 }
 
 // Valid position: 0-180.
@@ -54,7 +74,7 @@ void SpeedServo::moveSlowTo(int newPosition)
 }
 
 // Valid position: 0-180.
-void SpeedServo::_moveTo(int newPosition, unsigned long stepDelay)
+void SpeedServo::_moveTo(int newPosition, int stepDelay)
 {
   _servo.easeTo(newPosition, stepDelay);
   _lastPosition = newPosition;
@@ -79,17 +99,17 @@ String EasingName[2][NUMBER_OF_EASING_TYPES_TO_SHOW] =
 
 void SpeedServo::changeEasing()
 {
-  int x =int(random(0, 13));
+  int x = int(random(0, 13));
   int y = 0;
- // Serial.println(EasingName[x][y].c_str());
+  // Serial.println(EasingName[x][y].c_str());
   _servo.setEasingType(EasingTfypesArray[y][x]);
 }
 
 void SpeedServo::changeEasingBouncing()
 {
-  int x =int(random(0, 13));
+  int x = int(random(0, 13));
   int y = 1;
-  uint_fast16_t s=Fast_MOVE_DELAY/2;
+  uint_fast16_t s = Fast_MOVE_DELAY / 2;
   _servo.setSpeed(s);
   _servo.setEasingType(EasingTfypesArray[y][x]);
 }
