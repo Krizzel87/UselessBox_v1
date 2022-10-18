@@ -1,3 +1,7 @@
+
+#ifndef myServos_h
+#define myServos_h
+
 #include <Arduino.h>
 
 #include "ServoEasing.hpp"
@@ -125,3 +129,5 @@ void SpeedServo::changeEasingBouncing()
   _servo.setSpeed(s);
   _servo.setEasingType(EasingTfypesArray[y][x]);
 }
+
+#endif

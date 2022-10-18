@@ -1,3 +1,8 @@
+
+#ifndef myRGB_h
+#define myRGB_h
+
+
 #include <Adafruit_NeoPixel.h>
 #ifdef __AVR__
 #include <avr/power.h> // Required for 16 MHz Adafruit Trinket
@@ -156,7 +161,7 @@ void RGB_colorWipe(uint32_t color, int wait, bool ModeNoDelay = false)
 
     if (ModeNoDelay)
     {
-        if (pixelInterval != wait)
+        if (pixelInterval !=  (wait))
             pixelInterval = wait;                  //  Update delay time
         pixels.setPixelColor(pixelCurrent, color); //  Set pixel's color (in RAM)
         pixels.show();                             //  Update strip to match
@@ -398,3 +403,4 @@ void RGB_NoDelay()
         }
     }
 }
+#endif

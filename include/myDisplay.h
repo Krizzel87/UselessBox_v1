@@ -1,3 +1,7 @@
+
+#ifndef myDisplay_h
+#define myDisplay_h
+
 #include <Arduino.h>
 #include <U8g2lib.h>
 
@@ -1928,3 +1932,5 @@ void clearDisplay()
     u8g2.clearBuffer();
     u8g2.sendBuffer();
 }
+
+#endif

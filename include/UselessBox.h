@@ -1,4 +1,7 @@
-// Platform libraries.
+
+#ifndef UselessBox_h
+#define UselessBox_h
+
 #include <Arduino.h> // To add IntelliSense for platform constants.
 #include <SPI.h>
 // Third-party libraries.
@@ -12,12 +15,32 @@
 #include "myDisplay.h"
 #include "myRGB.h"
 
+void initSerial()
+{
+  Serial.begin(115200);
+  Serial.println();
+  Serial.println("Initializing serial connection DONE.");
+}
+
+
 int lastSwitchState = 0;
-long playCount = 0;
+long playCount = 9;
 bool isLidOpen = false;
 bool monitorSensor = false;
 bool lightsActivated = true;
 bool OledActivated = true;
+
+
+/*################################################################################################################
+#
+# Servo       Servo       Servo       Servo       Servo       Servo       Servo       Servo       Servo       Servo
+#
+################################################################################################################*/
+
+
+/*################################################################################################################
+#   Servo Actions
+################################################################################################################*/
 
 SpeedServo lidServo;
 SpeedServo switchServo;
@@ -38,12 +61,205 @@ void initServos()
   delay(500); // Wait for servo to reach start position.
 }
 
-void initSerial()
+void runHalf()
 {
-  Serial.begin(115200);
-  Serial.println();
-  Serial.println("Initializing serial connection DONE.");
+  switchServo.moveSlowTo(SWITCH_HALF_POSITION);
+  delay(3000);
+  switchServo.moveFastTo(SWITCH_END_POSITION);
+  switchServo.moveFastTo(SWITCH_START_POSITION);
 }
+
+void openLidSlow()
+{
+  lidServo.moveSlowTo(LID_END_POSITION);
+  isLidOpen = true;
+}
+
+void openLidFast()
+{
+  lidServo.set_Fast_MOVE_DELAY(120);
+  lidServo.moveFastTo(LID_END_POSITION);
+
+  isLidOpen = true;
+}
+void openLid()
+{
+  lidServo.moveTo(LID_END_POSITION);
+
+  isLidOpen = true;
+}
+void closeLidSlow()
+{
+  lidServo.moveSlowTo(LID_START_POSITION);
+  isLidOpen = false;
+}
+
+void closeLidFast()
+{
+  lidServo.set_Fast_MOVE_DELAY(120);
+  lidServo.moveFastTo(LID_START_POSITION);
+  isLidOpen = false;
+}
+
+void clapLid()
+{
+  openLidFast();
+  closeLidFast();
+}
+
+void flipSwitchSlow()
+{
+  switchServo.moveSlowTo(SWITCH_END_POSITION);
+  switchServo.moveSlowTo(SWITCH_START_POSITION);
+}
+
+void flipSwitchFast()
+{
+  switchServo.moveFastTo(SWITCH_END_POSITION);
+  switchServo.moveFastTo(SWITCH_START_POSITION);
+}
+
+void runSlow()
+{
+  openLidSlow();
+  flipSwitchSlow();
+  closeLidSlow();
+}
+
+void runWaitThenFast()
+{
+  delay(5000);
+  flipSwitchFast();
+}
+
+void runFast()
+{
+  flipSwitchFast();
+}
+
+void runFastThenClap()
+{
+  flipSwitchFast();
+  clapLid();
+}
+
+void runOpenCloseThenFast()
+{
+  openLidSlow();
+  delay(2000);
+  closeLidSlow();
+  delay(2000);
+  flipSwitchFast();
+}
+
+void runPeekThenFast()
+{
+  switchServo.moveSlowTo(SWITCH_HALF_POSITION);
+  delay(3000);
+  switchServo.moveFastTo(SWITCH_START_POSITION);
+  delay(3000);
+  flipSwitchFast();
+}
+
+void runFastWithDelay()
+{
+  openLidSlow();
+  delay(4000);
+  flipSwitchFast();
+  closeLidFast();
+}
+
+void runClap()
+{
+  clapLid();
+  clapLid();
+  clapLid();
+  clapLid();
+  openLidFast();
+  flipSwitchFast();
+  closeLidFast();
+}
+
+/*################################################################################################################
+#   Servo  Lights Action
+################################################################################################################*/
+
+void TestAction(){
+  lidServo.moveWithAction(LID_END_POSITION, 1500,&RGB_NoDelay_Singel_theaterChaseRainbow);
+  lidServo.moveWithAction(LID_START_POSITION, 2500,&RGB_NoDelay_Singel_rainbow);
+  lidServo.moveWithAction(LID_END_POSITION, 1500,&RGB_NoDelay_Singel_Blink_Red);
+  lidServo.moveWithAction(LID_START_POSITION, 2500,&RGB_NoDelay_Singel_rainbow);
+  lidServo.moveWithAction(LID_END_POSITION, 1500,&RGB_NoDelay_Singel_Blink_Red);
+}
+
+/*################################################################################################################
+#   Servo Options
+################################################################################################################*/
+
+void changeTypeLid()
+{
+  lidServo.changeEasing();
+}
+void changeTypeLidBouncing()
+{
+  lidServo.changeEasingBouncing();
+}
+void changeTypeSwitch()
+{
+  switchServo.changeEasing();
+}
+void changeTypeSwitchBouncing()
+{
+  switchServo.changeEasingBouncing();
+}
+
+/*################################################################################################################
+#   Servo Multi Actions
+################################################################################################################*/
+
+void clappingSmileys()
+{
+  if (OledActivated)
+    drawSmileyStart();
+
+  if (lightsActivated)
+    RGB_Green();
+  clapLid();
+  if (OledActivated)
+    drawSmiley();
+  if (lightsActivated)
+    RGB_Cyan();
+  clapLid();
+  if (OledActivated)
+    drawSmiley();
+  if (lightsActivated)
+    RGB_Blue();
+  clapLid();
+  if (OledActivated)
+    drawSmiley();
+  if (lightsActivated)
+    RGB_Magenta();
+  clapLid();
+  if (OledActivated)
+    drawSmiley();
+  if (lightsActivated)
+    RGB_Red();
+  delay(500);
+  if (lightsActivated)
+    RGB_Off();
+  clearDisplay();
+}
+
+
+/*################################################################################################################
+#
+#   RGB          RGB          RGB          RGB          RGB          RGB          RGB          RGB          RGB
+#
+################################################################################################################*/
+
+/*################################################################################################################
+#   RGB   Alarms
+################################################################################################################*/
 
 unsigned long int StartTime;
 unsigned long int WaitDuration = 1000;
@@ -136,7 +352,14 @@ void Range_Alarm()
     RGB_Off();
 }
 
-void setup()
+
+/*################################################################################################################
+#
+#   UselessBox          UselessBox          UselessBox          UselessBox          UselessBox          UselessBox
+#
+################################################################################################################*/
+
+void init_UselessBox()
 {
   initSerial();
   initDisplay();
@@ -146,170 +369,11 @@ void setup()
   initLed();
   initSensor();
   pinMode(PIN_SWITCH, INPUT);
-
   Serial.printf("Application version: %s\n", APP_VERSION);
   Serial.println("Setup completed.");
-
   clearDisplay();
 }
 
-void runHalf()
-{
-  switchServo.moveSlowTo(SWITCH_HALF_POSITION);
-  delay(3000);
-  switchServo.moveFastTo(SWITCH_END_POSITION);
-  switchServo.moveFastTo(SWITCH_START_POSITION);
-}
-
-void openLidSlow()
-{
-  lidServo.moveSlowTo(LID_END_POSITION);
-}
-
-void openLidFast()
-{
-  lidServo.moveFastTo(LID_END_POSITION);
-}
-void openLid()
-{
-  lidServo.moveTo(LID_END_POSITION);
-}
-void closeLidSlow()
-{
-  lidServo.moveSlowTo(LID_START_POSITION);
-}
-
-void closeLidFast()
-{
-  lidServo.moveFastTo(LID_START_POSITION);
-}
-
-void clapLid()
-{
-  openLidFast();
-  closeLidFast();
-}
-
-void flipSwitchSlow()
-{
-  switchServo.moveSlowTo(SWITCH_END_POSITION);
-  switchServo.moveSlowTo(SWITCH_START_POSITION);
-}
-
-void flipSwitchFast()
-{
-  switchServo.moveFastTo(SWITCH_END_POSITION);
-  switchServo.moveFastTo(SWITCH_START_POSITION);
-}
-
-void runSlow()
-{
-  openLidSlow();
-  flipSwitchSlow();
-  closeLidSlow();
-}
-
-void runWaitThenFast()
-{
-  delay(5000);
-  flipSwitchFast();
-}
-
-void runFast()
-{
-  flipSwitchFast();
-}
-
-void runFastThenClap()
-{
-  flipSwitchFast();
-  clapLid();
-}
-
-void runOpenCloseThenFast()
-{
-  openLidSlow();
-  delay(2000);
-  closeLidSlow();
-  delay(2000);
-  flipSwitchFast();
-}
-
-void runPeekThenFast()
-{
-  switchServo.moveSlowTo(SWITCH_HALF_POSITION);
-  delay(3000);
-  switchServo.moveFastTo(SWITCH_START_POSITION);
-  delay(3000);
-  flipSwitchFast();
-}
-
-void runFastWithDelay()
-{
-  openLidSlow();
-  delay(4000);
-  flipSwitchFast();
-  closeLidFast();
-}
-
-void runClap()
-{
-  clapLid();
-  clapLid();
-  clapLid();
-  clapLid();
-  openLidFast();
-  flipSwitchFast();
-  closeLidFast();
-}
-void changeTypeLid()
-{
-  lidServo.changeEasing();
-}
-void changeTypeLidBouncing()
-{
-  lidServo.changeEasingBouncing();
-}
-void changeTypeSwitch()
-{
-  switchServo.changeEasing();
-}
-void changeTypeSwitchBouncing()
-{
-  switchServo.changeEasingBouncing();
-}
-void clappingSmileys()
-{
-  if (OledActivated)
-    drawSmileyStart();
-
-  if (lightsActivated)
-    RGB_Green();
-  clapLid();
-  if (OledActivated)
-    drawSmiley();
-  if (lightsActivated)
-    RGB_Cyan();
-  clapLid();
-  if (OledActivated)
-    drawSmiley();
-  if (lightsActivated)
-    RGB_Blue();
-  clapLid();
-  if (OledActivated)
-    drawSmiley();
-  if (lightsActivated)
-    RGB_Magenta();
-  clapLid();
-  if (OledActivated)
-    drawSmiley();
-  if (lightsActivated)
-    RGB_Red();
-  delay(500);
-  if (lightsActivated)
-    RGB_Off();
-  clearDisplay();
-}
 void run()
 {
   switch (playCount % 10)
@@ -325,7 +389,6 @@ void run()
   case 1:
     runSlow();
     monitorSensor = true;
-
     break;
   case 2:
     runWaitThenFast();
@@ -342,7 +405,6 @@ void run()
   case 5:
     runOpenCloseThenFast();
     monitorSensor = false;
-
     break;
   case 6:
     runPeekThenFast();
@@ -354,31 +416,50 @@ void run()
   case 8:
     runClap();
     monitorSensor = false;
-
     break;
   case 9:
-
     clapLid();
     delay(500);
     openLidSlow();
     Range_Alarm();
     runHalf();
+    TestAction();
     break;
 
   default:
     break;
   }
+
+  if (monitorSensor)
+  {
+    Serial.println("Activate RangeSensor");
+  }
+  else
+  {
+    Serial.println("Deactivate RangeSensor");
+  }
+
   if (playCount >= 10)
-    lightsActivated = true;
+    Serial.println("Activate RGB Lights");
+  lightsActivated = true;
 
   if (playCount >= 15)
-    OledActivated = true;
+    Serial.println("Activate Oled");
+  OledActivated = true;
   playCount++;
+
+  if (isLidOpen || !monitorSensor)
+    RGB_Off();
 }
+
+
 unsigned long now, lasttime = 0;
 unsigned long duration = 12000;
 bool inRange = false;
-void loop()
+unsigned long RangePrevious = 0;
+unsigned long RangeInterval = 5000;
+bool ActivateRainbow = false;
+void UselessBox()
 {
 
   int switchState = digitalRead(PIN_SWITCH);
@@ -395,6 +476,9 @@ void loop()
 
   if (isSwitchTurnedOn)
   {
+    Serial.print("Running ");
+    Serial.print(playCount);
+    Serial.println(". Mode");
     led.turnOn();
     run();
     lasttime = now;
@@ -411,36 +495,53 @@ void loop()
       delay(10);
       if (!isLidOpen && monitorSensor)
       {
+        Serial.println("in rang opening lid");
         if (OledActivated)
           drawLogo();
         changeTypeLid();
         openLidFast();
         if (lightsActivated)
           RGB_RandomColour();
-        isLidOpen = true;
         delay(250);
+        RangePrevious = millis();
+        ActivateRainbow = false;
+      }
+      if (isLidOpen)
+      {
+        unsigned long currentMillisRange = millis(); //  Update current time
+        if ((currentMillisRange - RangePrevious) >= RangeInterval)
+        { //  Check for expired time
+          RangePrevious = currentMillisRange;
+          ActivateRainbow = true;
+        }
+        if (ActivateRainbow)
+          RGB_NoDelay_Singel_rainbow();
       }
     }
-    else
+    else if (isLidOpen && !monitorSensor)
+    {
+
+      Serial.println("not in range isLidOpen, !monitorSensor");
+      if (lightsActivated)
+        RGB_Off();
+    }
+    else // not in Range
     {
       if (isLidOpen)
       {
+        Serial.println("not in range closing lid");
         closeLidFast();
         if (lightsActivated)
           RGB_Off();
         clearDisplay();
-        isLidOpen = false;
+        delay(100);
       }
     }
   }
-  if (!isLidOpen && !monitorSensor)
-  {
-    if (lightsActivated)
-      RGB_Off();
-    clearDisplay();
-  }
+
   inRange = sensor.isInRange();
   lastSwitchState = switchState;
 
   delay(10);
 }
+#endif
