@@ -13,7 +13,7 @@ unsigned long pixelPrevious = 0;      // Previous Pixel Millis
 unsigned long patternPrevious = 0;    // Previous Pattern Millis
 int patternCurrent = 0;               // Current Pattern Number
 unsigned long patternInterval = 5000; // Pattern Interval (ms)
-int pixelInterval = 50;               // Pixel Interval (ms)
+unsigned long pixelInterval = 50;               // Pixel Interval (ms)
 int pixelQueue = 0;                   // Pattern Pixel Queue
 int pixelCycle = 0;                   // Pattern Pixel Cycle
 uint16_t pixelCurrent = 0;            // Pattern Current Pixel Number
@@ -338,6 +338,20 @@ void RGB_NoDelay_Singel_rainbow()
     {                                  //  Check for expired time
         pixelPrevious = currentMillis; //  Run current frame
         RGB_rainbow(10, true);
+    }
+}
+void RGB_NoDelay_Singel_Blink_Red()
+{
+    unsigned long currentMillis = millis(); //  Update current time
+    if ((currentMillis - patternPrevious) >= patternInterval)
+    { //  Check for expired time
+        patternPrevious = currentMillis;
+    }
+
+    if (currentMillis - pixelPrevious >= pixelInterval)
+    {                                  //  Check for expired time
+        pixelPrevious = currentMillis; //  Run current frame
+            RGB_theaterChase(pixels.Color(127, 0, 0), 50, true); // Red
     }
 }
 

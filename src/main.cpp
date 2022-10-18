@@ -319,6 +319,14 @@ void clappingSmileys()
     RGB_Off();
   clearDisplay();
 }
+
+void TestAction(){
+  lidServo.moveWithAction(LID_END_POSITION, 1500,&RGB_NoDelay_Singel_theaterChaseRainbow);
+  lidServo.moveWithAction(LID_START_POSITION, 2500,&RGB_NoDelay_Singel_rainbow);
+  lidServo.moveWithAction(LID_END_POSITION, 1500,&RGB_NoDelay_Singel_Blink_Red);
+  lidServo.moveWithAction(LID_START_POSITION, 2500,&RGB_NoDelay_Singel_rainbow);
+  lidServo.moveWithAction(LID_END_POSITION, 1500,&RGB_NoDelay_Singel_Blink_Red);
+}
 void run()
 {
   switch (playCount % 10)
@@ -373,6 +381,7 @@ void run()
     openLidSlow();
     Range_Alarm();
     runHalf();
+    TestAction();
     break;
 
   default:

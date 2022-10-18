@@ -14,7 +14,7 @@ public:
   void moveFastTo(int position);
   void moveSlowTo(int position);
   void moveTo(int position);
-
+  void moveWithAction(int newPosition, int duration,void (*func)());
   void changeEasing();
   void changeEasingBouncing();
   ServoEasing _servo;
@@ -79,6 +79,18 @@ void SpeedServo::_moveTo(int newPosition, int stepDelay)
   _servo.easeTo(newPosition, stepDelay);
   _lastPosition = newPosition;
 }
+void SpeedServo::moveWithAction(int newPosition, int duration,void (*func)())
+{
+    _servo.startEaseToD(newPosition, duration);
+//    Servo1.startEaseToD((544 + ((2400 - 544) / 4)), 1000); // Alternatively you can specify the target as microsecond value
+    // Blink until servo stops
+    while (_servo.isMoving()) {
+        /*
+         * Put your own code here
+         */
+        func();
+    }
+    }
 
 #define NUMBER_OF_EASING_TYPES_TO_SHOW 14
 
