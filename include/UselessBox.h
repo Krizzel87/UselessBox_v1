@@ -22,7 +22,6 @@ void initSerial()
   Serial.println("Initializing serial connection DONE.");
 }
 
-
 int lastSwitchState = 0;
 long playCount = 9;
 bool isLidOpen = false;
@@ -30,13 +29,11 @@ bool monitorSensor = false;
 bool lightsActivated = true;
 bool OledActivated = true;
 
-
 /*################################################################################################################
 #
 # Servo       Servo       Servo       Servo       Servo       Servo       Servo       Servo       Servo       Servo
 #
 ################################################################################################################*/
-
 
 /*################################################################################################################
 #   Servo Actions
@@ -181,15 +178,163 @@ void runClap()
 }
 
 /*################################################################################################################
+#   Servo  Lights Action Wait
+################################################################################################################*/
+void wait_rainbow(unsigned long waittime)
+{
+  unsigned long starttime = millis();
+  do
+  {
+    RGB_NoDelay_Singel_rainbow();
+    yield();
+  } while (starttime + waittime >= millis());
+}
+void wait_theaterChaseRainbow(unsigned long waittime)
+{
+  unsigned long starttime = millis();
+  do
+  {
+    RGB_NoDelay_Singel_theaterChaseRainbow();
+    yield();
+  } while (starttime + waittime >= millis());
+}
+void wait_RedBlink(unsigned long waittime)
+{
+  unsigned long starttime = millis();
+  do
+  {
+    RGB_NoDelay_Singel_Blink_Red();
+    yield();
+  } while (starttime + waittime >= millis());
+}
+
+/*################################################################################################################
 #   Servo  Lights Action
 ################################################################################################################*/
 
-void TestAction(){
-  lidServo.moveWithAction(LID_END_POSITION, 1500,&RGB_NoDelay_Singel_theaterChaseRainbow);
-  lidServo.moveWithAction(LID_START_POSITION, 2500,&RGB_NoDelay_Singel_rainbow);
-  lidServo.moveWithAction(LID_END_POSITION, 1500,&RGB_NoDelay_Singel_Blink_Red);
-  lidServo.moveWithAction(LID_START_POSITION, 2500,&RGB_NoDelay_Singel_rainbow);
-  lidServo.moveWithAction(LID_END_POSITION, 1500,&RGB_NoDelay_Singel_Blink_Red);
+void TestAction()
+{
+  lidServo.moveWithActionFast(LID_END_POSITION, &RGB_NoDelay_Singel_theaterChaseRainbow);
+  lidServo.moveWithActionSlow(LID_START_POSITION, &RGB_NoDelay_Singel_rainbow);
+  lidServo.moveWithActionSlow(LID_END_POSITION, &RGB_NoDelay_Singel_Blink_Red);
+  lidServo.moveWithActionFast(LID_START_POSITION, &RGB_NoDelay_Singel_rainbow);
+  lidServo.moveWithActionFast(LID_END_POSITION, &RGB_NoDelay_Singel_Blink_Red);
+}
+void runHalf_RGB()
+{
+  switchServo.moveWithActionSlow(LID_START_POSITION, &RGB_NoDelay_Singel_rainbow);
+
+  wait_rainbow(5000);
+
+  switchServo.moveWithActionFast(SWITCH_END_POSITION, &RGB_NoDelay_Singel_rainbow);
+  switchServo.moveWithActionFast(SWITCH_START_POSITION, &RGB_NoDelay_Singel_rainbow);
+}
+
+void openLidSlow_RGB()
+{
+  lidServo.moveWithActionSlow(LID_END_POSITION, &RGB_NoDelay_Singel_Blink_Red);
+  isLidOpen = true;
+}
+
+void openLidFast_RGB()
+{
+  lidServo.set_Fast_MOVE_DELAY(120);
+  lidServo.moveWithActionFast(LID_END_POSITION, &RGB_NoDelay_Singel_Blink_Red);
+
+  isLidOpen = true;
+}
+
+void closeLidSlow_RGB()
+{
+  lidServo.moveWithActionSlow(LID_START_POSITION, &RGB_NoDelay_Singel_Blink_Red);
+  isLidOpen = false;
+}
+
+void closeLidFast_RGB()
+{
+  lidServo.set_Fast_MOVE_DELAY(120);
+  lidServo.moveWithActionFast(LID_START_POSITION, &RGB_NoDelay_Singel_Blink_Red);
+  isLidOpen = false;
+}
+
+void clapLid_RGB()
+{
+  openLidFast_RGB();
+  closeLidFast_RGB();
+}
+
+void flipSwitchSlow_RGB()
+{
+  switchServo.moveSlowTo(SWITCH_END_POSITION);
+  switchServo.moveSlowTo(SWITCH_START_POSITION);
+}
+
+void flipSwitchFast_RGB()
+{
+  switchServo.moveFastTo(SWITCH_END_POSITION);
+  switchServo.moveFastTo(SWITCH_START_POSITION);
+}
+
+void runSlow_RGB()
+{
+  openLidSlow_RGB();
+  flipSwitchSlow_RGB();
+  closeLidSlow_RGB();
+}
+
+void runWaitThenFast_RGB()
+{
+  wait_rainbow(5000);
+
+  flipSwitchFast_RGB();
+}
+
+void runFast_RGB()
+{
+  flipSwitchFast_RGB();
+}
+
+void runFastThenClap_RGB()
+{
+  flipSwitchFast_RGB();
+  clapLid_RGB();
+}
+
+void runOpenCloseThenFast_RGB()
+{
+  openLidSlow_RGB();
+  wait_rainbow(2000);
+  closeLidSlow_RGB();
+  wait_rainbow(2000);
+  flipSwitchFast_RGB();
+}
+
+void runPeekThenFast_RGB()
+{
+  switchServo.moveSlowTo(SWITCH_HALF_POSITION);
+  wait_rainbow(3000);
+  switchServo.moveFastTo(SWITCH_START_POSITION);
+  wait_rainbow(3000);
+  flipSwitchFast();
+}
+
+void runFastWithDelay_RGB()
+{
+  openLidSlow();
+  wait_rainbow(4000);
+  flipSwitchFast();
+  closeLidFast();
+}
+
+void runClap_RGB()
+{
+  clapLid_RGB();
+  clapLid_RGB();
+  clapLid_RGB();
+  clapLid_RGB();
+  openLidFast_RGB();
+  flipSwitchFast_RGB();
+  closeLidFast_RGB();
 }
 
 /*################################################################################################################
@@ -239,17 +384,16 @@ void clappingSmileys()
     drawSmiley();
   if (lightsActivated)
     RGB_Magenta();
-  clapLid();
+  clapLid_RGB();
   if (OledActivated)
     drawSmiley();
   if (lightsActivated)
     RGB_Red();
-  delay(500);
+  wait_RedBlink(500);
   if (lightsActivated)
     RGB_Off();
   clearDisplay();
 }
-
 
 /*################################################################################################################
 #
@@ -274,12 +418,13 @@ void setAlarmColour(uint16_t colour, int min = 120, int max = 255)
   int16_t valvue = int(colour - min);
   int16_t poly[10] = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
   uint8_t step = round(range / 10);
-  Serial.print("range: ");
-  Serial.print(range);
-  Serial.print("\tvalvue: ");
-  Serial.print(valvue);
-  Serial.print("\tstep: ");
-  Serial.print(step);
+  String txtline = "";
+  txtline += ("range: ");
+  txtline += (range);
+  txtline += ("\tvalvue: ");
+  txtline += (valvue);
+  txtline += ("\tstep: ");
+  txtline += (step);
   uint8_t i = 0;
 
   for (i = 0; i < 10; i++)
@@ -322,15 +467,15 @@ void setAlarmColour(uint16_t colour, int min = 120, int max = 255)
   {
     started = false;
   }
-  Serial.print("\tcolour: ");
-  Serial.print(r);
-  Serial.print("\t ");
-  Serial.print(g);
-  Serial.print("\t ");
-  Serial.print(b);
-  Serial.print("\ti ");
-  Serial.println(i);
-
+  txtline += ("\tcolour: ");
+  txtline += (r);
+  txtline += ("\t ");
+  txtline += (g);
+  txtline += ("\t ");
+  txtline += (b);
+  txtline += ("\ti ");
+  txtline += (i);
+  Serial.println(txtline.c_str());
   if (lightsActivated)
   {
     pixels.setPixelColor(0, pixels.Color(r, g, b));
@@ -351,7 +496,6 @@ void Range_Alarm()
   if (lightsActivated)
     RGB_Off();
 }
-
 
 /*################################################################################################################
 #
@@ -418,6 +562,12 @@ void run()
     monitorSensor = false;
     break;
   case 9:
+    clapLid_RGB();
+    delay(500);
+    openLidSlow_RGB();
+    Range_Alarm();
+    runHalf_RGB();
+
     clapLid();
     delay(500);
     openLidSlow();
@@ -451,7 +601,6 @@ void run()
   if (isLidOpen || !monitorSensor)
     RGB_Off();
 }
-
 
 unsigned long now, lasttime = 0;
 unsigned long duration = 12000;

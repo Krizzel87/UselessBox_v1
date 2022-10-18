@@ -18,7 +18,8 @@ public:
   void moveFastTo(int position);
   void moveSlowTo(int position);
   void moveTo(int position);
-  void moveWithAction(int newPosition, int duration,void (*func)());
+  void moveWithActionSlow(int newPosition, const void (*func)());
+  void moveWithActionFast(int newPosition, const void (*func)());
   void changeEasing();
   void changeEasingBouncing();
   ServoEasing _servo;
@@ -83,18 +84,35 @@ void SpeedServo::_moveTo(int newPosition, int stepDelay)
   _servo.easeTo(newPosition, stepDelay);
   _lastPosition = newPosition;
 }
-void SpeedServo::moveWithAction(int newPosition, int duration,void (*func)())
+
+void SpeedServo::moveWithActionSlow(int newPosition, const void (*func)())
 {
-    _servo.startEaseToD(newPosition, duration);
-//    Servo1.startEaseToD((544 + ((2400 - 544) / 4)), 1000); // Alternatively you can specify the target as microsecond value
-    // Blink until servo stops
-    while (_servo.isMoving()) {
-        /*
-         * Put your own code here
-         */
-        func();
-    }
-    }
+  uint_fast16_t duration = 90000 / SLOW_MOVE_DELAY*2;  // 90.000/90=1000ms 2s
+  _servo.startEaseToD(newPosition, duration);
+  //    Servo1.startEaseToD((544 + ((2400 - 544) / 4)), 1000); // Alternatively you can specify the target as microsecond value
+  // Blink until servo stops
+  while (_servo.isMoving())
+  {
+    /*
+     * Put your own code here
+     */
+    func();
+  }
+}
+void SpeedServo::moveWithActionFast(int newPosition, const void (*func)())
+{
+  uint_fast16_t duration = 90000 / Fast_MOVE_DELAY;// 90.000/360=250ms 125ms
+  _servo.startEaseToD(newPosition, duration);
+  //    Servo1.startEaseToD((544 + ((2400 - 544) / 4)), 1000); // Alternatively you can specify the target as microsecond value
+  // Blink until servo stops
+  while (_servo.isMoving())
+  {
+    /*
+     * Put your own code here
+     */
+    func();
+  }
+}
 
 #define NUMBER_OF_EASING_TYPES_TO_SHOW 14
 
