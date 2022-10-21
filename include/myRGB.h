@@ -24,7 +24,7 @@ int pixelCycle = 0;                   // Pattern Pixel Cycle
 uint16_t pixelCurrent = 0;            // Pattern Current Pixel Number
 uint16_t pixelNumber = 1;             // Total Number of Pixels
 
-const void initRGB()
+void initRGB()
 {
 
     // These lines are specifically to support the Adafruit Trinket 5V 16 MHz.
@@ -36,49 +36,49 @@ const void initRGB()
 
     pixels.begin(); // INITIALIZE NeoPixel strip object (REQUIRED)
 }
-const void RGB_Off()
+void RGB_Off()
 {
     pixels.setPixelColor(0, pixels.Color(0, 0, 0));
     pixels.show(); // Send the updated pixel colors to the hardware.
 }
-const void RGB_Red()
+void RGB_Red()
 {
     pixels.setPixelColor(0, pixels.Color(255, 0, 0));
     pixels.show(); // Send the updated pixel colors to the hardware.
 }
-const void RGB_Green()
+void RGB_Green()
 {
     pixels.setPixelColor(0, pixels.Color(0, 255, 0));
     pixels.show(); // Send the updated pixel colors to the hardware.
 }
-const void RGB_Blue()
+void RGB_Blue()
 {
     pixels.setPixelColor(0, pixels.Color(0, 0, 255));
     pixels.show(); // Send the updated pixel colors to the hardware.
 }
 
-const void RGB_Yellow()
+void RGB_Yellow()
 {
     pixels.setPixelColor(0, pixels.Color(255, 255, 0));
     pixels.show(); // Send the updated pixel colors to the hardware.
 }
-const void RGB_Magenta()
+void RGB_Magenta()
 {
     pixels.setPixelColor(0, pixels.Color(255, 0, 255));
     pixels.show(); // Send the updated pixel colors to the hardware.
 }
-const void RGB_Cyan()
+void RGB_Cyan()
 {
     pixels.setPixelColor(0, pixels.Color(0, 255, 255));
     pixels.show(); // Send the updated pixel colors to the hardware.
 }
 
-const void RGB_Random()
+void RGB_Random()
 {
     pixels.setPixelColor(0, pixels.Color(random(0, 255), random(0, 255), random(0, 255)));
     pixels.show(); // Send the updated pixel colors to the hardware.
 }
-const void RGB_RandomColour()
+void RGB_RandomColour()
 {
     switch (millis() % 7)
     {
@@ -109,7 +109,7 @@ const void RGB_RandomColour()
     pixels.show(); // Send the updated pixel colors to the hardware.
 }
 
-const void RGBtest()
+void RGBtest()
 {
     pixels.clear(); // Set all pixel colors to 'off'
     delay(100);
@@ -156,7 +156,7 @@ uint32_t RGB_Wheel(byte WheelPos)
 // (as a single 'packed' 32-bit value, which you can get by calling
 // pixels.Color(red, green, blue) as shown in the loop() function above),
 // and a delay time (in milliseconds) between pixels.
-const void RGB_colorWipe(uint32_t color, int wait, bool ModeNoDelay = false)
+void RGB_colorWipe(uint32_t color, int wait, bool ModeNoDelay = false)
 {
 
     if (ModeNoDelay)
@@ -184,7 +184,7 @@ const void RGB_colorWipe(uint32_t color, int wait, bool ModeNoDelay = false)
 // Theater-marquee-style chasing lights. Pass in a color (32-bit value,
 // a la pixels.Color(r,g,b) as mentioned above), and a delay time (in ms)
 // between frames.
-const void RGB_theaterChase(uint32_t color, int wait, bool ModeNoDelay = false)
+void RGB_theaterChase(uint32_t color, int wait, bool ModeNoDelay = false)
 {
 
     if (ModeNoDelay)
@@ -225,7 +225,7 @@ const void RGB_theaterChase(uint32_t color, int wait, bool ModeNoDelay = false)
 }
 
 // Rainbow cycle along whole pixels. Pass delay time (in ms) between frames.
-const void RGB_rainbow(int wait, bool ModeNoDelay = false)
+void RGB_rainbow(int wait, bool ModeNoDelay = false)
 {
 
     if (ModeNoDelay)
@@ -264,7 +264,7 @@ const void RGB_rainbow(int wait, bool ModeNoDelay = false)
 }
 
 // Rainbow-enhanced theater marquee. Pass delay time (in ms) between frames.
-const void RGB_theaterChaseRainbow(int wait, bool ModeNoDelay = false)
+void RGB_theaterChaseRainbow(int wait, bool ModeNoDelay = false)
 {
 
     if (ModeNoDelay)
@@ -316,7 +316,7 @@ const void RGB_theaterChaseRainbow(int wait, bool ModeNoDelay = false)
 
 // loop() function -- runs repeatedly as long as board is on ---------------
 
-const void RGB_NoDelay_Singel_theaterChaseRainbow()
+void RGB_NoDelay_Singel_theaterChaseRainbow()
 {
     unsigned long currentMillis = millis(); //  Update current time
     if ((currentMillis - patternPrevious) >= patternInterval)
@@ -331,7 +331,7 @@ const void RGB_NoDelay_Singel_theaterChaseRainbow()
     }
 }
 
-const void RGB_NoDelay_Singel_rainbow()
+void RGB_NoDelay_Singel_rainbow()
 {
     unsigned long currentMillis = millis(); //  Update current time
     if ((currentMillis - patternPrevious) >= patternInterval)
@@ -345,7 +345,7 @@ const void RGB_NoDelay_Singel_rainbow()
         RGB_rainbow(10, true);
     }
 }
-const void RGB_NoDelay_Singel_Blink_Red()
+void RGB_NoDelay_Singel_Blink_Red()
 {
     unsigned long currentMillis = millis(); //  Update current time
     if ((currentMillis - patternPrevious) >= patternInterval)
@@ -360,7 +360,7 @@ const void RGB_NoDelay_Singel_Blink_Red()
     }
 }
 
-const void RGB_NoDelay()
+void RGB_NoDelay()
 {
     unsigned long currentMillis = millis(); //  Update current time
     if ((currentMillis - patternPrevious) >= patternInterval)

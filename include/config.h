@@ -8,12 +8,16 @@ const char *APP_VERSION = "1.3.1";
 #define LED_BUILTIN D4
 #endif
 //#define DEBUG_APDS
-const int PIN_LID_SERVO = D8;                 // The GPIO number of the pin where the lid opener servo is connected.
-const int PIN_SWITCH_SERVO = D0;              // The GPIO number of the pin where the switch manipulator servo is connected.
-const int PIN_SWITCH = D7;                    // The GPIO number of the pin where the switch is connected.
+//#define DEBUG_BOX
+
+const int PIN_LID_SERVO = D8;    // The GPIO number of the pin where the lid opener servo is connected.
+const int PIN_SWITCH_SERVO = D0; // The GPIO number of the pin where the switch manipulator servo is connected.
+const int PIN_SWITCH = D7;       // The GPIO number of the pin where the switch is connected.
+const int WS2812BPIN = D3;
 const int PIN_SENSOR_SDA = D2;                // The GPIO number of the pin where the SDA pin of the APDS-9660 sensor is connected.
 const int PIN_SENSOR_SCL = D1;                // The GPIO number of the pin where the SCL pin of the APDS-9660 sensor is connected.
 const uint8_t SENSOR_TRIGGER_THRESHOLD = 160; // The proximity value level that triggers a lid opening. (lower=brighter, higher=darker)
+// Servo Actio Position
 
 const int LID_START_POSITION = 100;
 const int LID_END_POSITION = 60;
@@ -21,9 +25,13 @@ const int SWITCH_START_POSITION = 0;
 const int SWITCH_END_POSITION = 145;
 const int SWITCH_HALF_POSITION = 90;
 
-const int PIN_Game_SWITCH_UP = D7;                    // The GPIO number of the pin where the switch is connected.
-const int PIN_Game_SWITCH_DOWN = D7;                    // The GPIO number of the pin where the switch is connected.
-const int PIN_Game_SWITCH_FIRE = D7;                    // The GPIO number of the pin where the switch is connected.
-const int WS2812BPIN =D3;
+// Servo Actio delays
+
+const int DELAY_XSHORT = 500;
+const int DELAY_SHORT = 1500;
+const int DELAY_MIDDEL = 3000;
+const int DELAY_LONG = 4000;
+const int DELAY_XLONG = 5000;
 const bool AutoFireON = true;
+
 #endif

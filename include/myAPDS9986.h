@@ -120,7 +120,7 @@ uint8_t ProximitySensor::getProximity()
   {
 
 #ifdef DEBUG_APDS
-    Serial.println(("ProximitySensor: Reading proximity value FAILED!"));
+    Serial.println(F("ProximitySensor: Reading proximity value FAILED!"));
 #endif
     return -1;
   }
