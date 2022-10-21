@@ -17,10 +17,15 @@ public:
 
 private:
   SparkFun_APDS9960 _sensor;
+
+  uint8_t _min = 254;
+  uint8_t _mid;
+  uint8_t _max;
+  uint8_t _range;
   uint8_t _lastProximityValue;
   uint8_t _rangeThreshold;
-  uint8_t _ThresholdUp =220;
-  uint8_t _ThresholdDown =153;
+  uint8_t _ThresholdUp = 220;
+  uint8_t _ThresholdDown = 153;
 };
 
 #ifdef DEBUG_APDS
@@ -109,10 +114,37 @@ uint8_t ProximitySensor::getProximity()
 {
   if (_sensor.readProximity(_lastProximityValue))
   {
+    if (_max != 255)
+    {
+      if (_lastProximityValue > _max)
+        _max = _lastProximityValue;
 
+      if (_lastProximityValue < _min)
+        _min = _lastProximityValue;
+
+      _range = _max - _min;
+      _mid = _min + (_range / 2);
+      _ThresholdUp = _mid - (_range / 4);
+      _ThresholdDown = _mid;
+#ifdef DEBUG_APDS
+  Serial.println(F("ProximitySensor: Calibrating..."));
+#endif
+    }
 #ifdef DEBUG_APDS
     Serial.print(F("ProximitySensor: Proximity value: "));
-    Serial.println(_lastProximityValue);
+    Serial.print(_lastProximityValue);
+    Serial.print(F("\tmax: "));
+    Serial.print(_max);
+    Serial.print(F("\tmin: "));
+    Serial.print(_min);
+    Serial.print(F("\trange: "));
+    Serial.print(_range);
+    Serial.print(F("\tmid: "));
+    Serial.print(_mid);
+    Serial.print(F("\tUp: "));
+    Serial.print(_ThresholdUp);
+    Serial.print(F("\tDown: "));
+    Serial.println(_ThresholdDown);
 #endif
     return _lastProximityValue;
   }

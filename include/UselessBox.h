@@ -26,7 +26,7 @@ long playCount = 9;
 bool isLidOpen = false;
 bool monitorSensor = false;
 bool lightsActivated = false;
-bool OledActivated = false;
+bool OledActivated = true;
 int LightningStep = 9; // 0 OFF 1 Blue 2 Cyan 3 Green 4 Yellow 5 Red 6 Magenta 7 Blink_Red 8 theaterChaseRainbow 9 rainbow
 
 /*################################################################################################################
@@ -177,7 +177,7 @@ void runClap()
 
 /*################################################################################################################
 #
-#   Lights Action Wait
+#   Lights Action Wait Change Mode
 #
 ################################################################################################################*/
 void (*LightningMode)() = &RGB_Off; // FunctionAdress
@@ -449,7 +449,7 @@ unsigned long int StartTime;
 unsigned long int WaitDuration = 1000;
 bool started = false;
 const uint8_t c[10][3] = {{0, 0, 128}, {0, 0, 255}, {0, 64, 192}, {0, 128, 128}, {0, 192, 64}, {0, 255, 0}, {64, 192, 0}, {128, 128, 0}, {192, 64, 0}, {255, 0, 0}};
-void setAlarmColour(uint16_t colour, int min = 120, int max = 255)
+void setAlarmColour(uint16_t colour, int min = 10, int max = 255)
 {
   uint8_t r = 0;
   uint8_t g = 0;
@@ -655,8 +655,8 @@ void run()
     Serial.println("Activate Oled");
 #endif
     OledActivated = true;
-    playCount++;
   }
+  playCount++;
 
   if (isLidOpen || !monitorSensor)
     RGB_Off();

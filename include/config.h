@@ -2,12 +2,12 @@
 #define config_H
 
 #include <Arduino.h>
-const char *APP_VERSION = "1.3.1";
+const char *APP_VERSION = "1.4.1";
 
 #ifndef LED_BUILTIN
 #define LED_BUILTIN D4
 #endif
-//#define DEBUG_APDS
+#define DEBUG_APDS
 //#define DEBUG_BOX
 
 const int PIN_LID_SERVO = D8;    // The GPIO number of the pin where the lid opener servo is connected.
