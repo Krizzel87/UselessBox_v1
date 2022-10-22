@@ -15,6 +15,11 @@ public:
   bool Up();
   bool Down();
 
+  uint8_t get_min();
+  uint8_t get_mid();
+  uint8_t get_max();
+  uint8_t get_range();
+
 private:
   SparkFun_APDS9960 _sensor;
 
@@ -178,6 +183,12 @@ bool ProximitySensor::Down()
   uint8_t currentProximityValue = getProximity();
   return currentProximityValue > _ThresholdDown;
 }
+
+uint8_t ProximitySensor::get_min(){return _min;};
+uint8_t ProximitySensor::get_mid(){return _mid;};
+uint8_t ProximitySensor::get_max(){return _max;};
+uint8_t ProximitySensor::get_range(){return _range;};
+
 ProximitySensor sensor;
 
 void initSensor()
