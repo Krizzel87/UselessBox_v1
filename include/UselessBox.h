@@ -445,6 +445,14 @@ void clappingSmileys()
 #   RGB   Alarms
 ################################################################################################################*/
 
+int RangeColor()
+{
+  int val = sensor.getProximity();
+  pixels.setPixelColor(0, RGB_Wheel((val / 2 + 128)));//128 Blue to Red
+  pixels.show(); // Send the updated pixel colors to the hardware.
+  return val;
+}
+
 unsigned long int StartTime;
 unsigned long int WaitDuration = 1000;
 bool started = false;
@@ -525,14 +533,54 @@ void setAlarmColour(uint16_t colour, int min = 10, int max = 255)
     pixels.show(); // Send the updated pixel colors to the hardware.
   }
 }
-
-void Range_Alarm()
+void setAlarmRange()
 {
+  int16_t poly[10] = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
+  uint8_t range = sensor.get_range();
+  uint8_t step = round(range / 10);
+
+  int16_t valvue = int(sensor.getProximity() - sensor.get_min());
+  String txtline = "";
+  txtline += ("range: ");
+  txtline += (range);
+  txtline += ("\tstep: ");
+  txtline += (step);
+  uint8_t i = 0;
+
+  for (i = 0; i < 10; i++)
+  {
+    poly[i] = round(i * step);
+  }
+  if (valvue < poly[0])
+  {
+  }
+  for (i = 0; i < 9; i++)
+  {
+    if (valvue >= poly[i] && valvue < poly[i + 1])
+    {
+
+      break;
+    }
+  }
+  if (valvue >= poly[9])
+  {
+  }
+}
+void Range_Alarm(bool AlarmMode = false)
+{
+
   int valvue = 0;
   while (valvue <= 254)
   {
-    valvue = sensor.getProximity();
-    setAlarmColour(valvue);
+    if (AlarmMode)
+    {
+      valvue = sensor.getProximity();
+      setAlarmColour(valvue);
+    }
+    else
+    {
+      valvue = RangeColor();
+    }
     delay(10);
   };
 
@@ -616,7 +664,7 @@ void run()
     clapLid_RGB();
     delay(DELAY_XSHORT);
     openLidSlow_RGB();
-    Range_Alarm();
+    Range_Alarm(1);
     runHalf_RGB();
 
     clapLid();
@@ -750,7 +798,8 @@ void UselessBox()
       }
     }
   }
-  inRange = sensor.isInRange();
+  if (monitorSensor)
+    inRange = sensor.isInRange();
   lastSwitchState = switchState;
   delay(10);
 }
