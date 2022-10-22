@@ -4,7 +4,7 @@ Idea and build from https://github.com/balassy/useless-box
 Build is compatible to ESP32 ESP12F Arduino Mega 2560
 Tested with ESP12F
 
-##Added new Features
+## Added new Features
 Smooth Servo Movement, 14 Easing Types
 RGB Color with 10 Modes
 Display XBMP
