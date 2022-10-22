@@ -42,7 +42,12 @@ void ProximitySensor::attach(uint8_t sdaPin, uint8_t sclPin, uint8_t rangeThresh
 #ifdef DEBUG_APDS
   Serial.println(F("ProximitySensor: Starting I2C..."));
 #endif
+
+#ifdef ARDUINO_MEGA2560
+  Wire.begin();
+#else
   Wire.begin(sdaPin, sclPin);
+#endif
 
 #ifdef DEBUG_APDS
   Serial.println(F("ProximitySensor: Starting I2C...DONE"));
@@ -127,7 +132,7 @@ uint8_t ProximitySensor::getProximity()
       _ThresholdUp = _mid - (_range / 4);
       _ThresholdDown = _mid;
 #ifdef DEBUG_APDS
-  Serial.println(F("ProximitySensor: Calibrating..."));
+      Serial.println(F("ProximitySensor: Calibrating..."));
 #endif
     }
 #ifdef DEBUG_APDS
