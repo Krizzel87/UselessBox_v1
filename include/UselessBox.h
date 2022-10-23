@@ -50,7 +50,7 @@ long AngryMax = 255;
 long AngryOledCnt = 100;
 long AngryRGBCnt = 150;
 unsigned long lasttimeAngry = 0;
-unsigned long durationAngry = 50;
+unsigned long durationAngry = 75;
 
 unsigned long RainbowPrevious = 0;
 unsigned long RainbowInterval = 4000;
