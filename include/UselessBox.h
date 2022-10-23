@@ -55,9 +55,8 @@ unsigned long durationAngry = 75;
 unsigned long RainbowPrevious = 0;
 unsigned long RainbowInterval = 4000;
 
-unsigned long lasttimeColourChange=0;
-unsigned long durationChange=5000;
-
+unsigned long lasttimeColourChange = 0;
+unsigned long durationChange = 5000;
 
 unsigned long HamoniePrevious = 0;
 unsigned long HamonieInterval = 10;
@@ -225,7 +224,7 @@ const void flipSwitchFast_RGB()
 
 //#####################################################################################
 //
-//Moves
+// Moves
 //
 //#####################################################################################
 
@@ -244,7 +243,7 @@ const void runSlow_RGB()
 
 const void runWaitThenFast_RGB()
 {
-  
+
   RGB_wait(DELAY_XLONG);
   flipSwitchFast_RGB();
 }
@@ -290,14 +289,23 @@ const void runFastWithDelay_RGB()
 const void runClap_RGB()
 {
   clapLid_RGB();
-  
-  if(AngryCnt<80){goto EndeRunClap;}
+
+  if (AngryCnt < 80)
+  {
+    goto EndeRunClap;
+  }
   clapLid_RGB();
-  if(AngryCnt<160){goto EndeRunClap;}
+  if (AngryCnt < 160)
+  {
+    goto EndeRunClap;
+  }
   clapLid_RGB();
-  if(AngryCnt<240){goto EndeRunClap;}
+  if (AngryCnt < 240)
+  {
+    goto EndeRunClap;
+  }
   clapLid_RGB();
-  EndeRunClap:
+EndeRunClap:
   openLidFast_RGB();
   flipSwitchFast_RGB();
   closeLidFast_RGB();
@@ -336,8 +344,11 @@ const void clappingSmileys()
   clapLid_RGB();
   if (OledActivated)
     drawSmiley(0);
-  
-  if(AngryCnt<80){goto EndeClappingSmileys;}
+
+  if (AngryCnt < 80)
+  {
+    goto EndeClappingSmileys;
+  }
 
   if (lightsActivated)
     RGB_Cyan();
@@ -345,8 +356,10 @@ const void clappingSmileys()
   if (OledActivated)
     drawSmiley(1);
 
-  
-  if(AngryCnt<160){goto EndeClappingSmileys;}
+  if (AngryCnt < 160)
+  {
+    goto EndeClappingSmileys;
+  }
 
   if (lightsActivated)
     RGB_Blue();
@@ -354,21 +367,24 @@ const void clappingSmileys()
   if (OledActivated)
     drawSmiley(2);
 
-  if(AngryCnt<240){goto EndeClappingSmileys;}
+  if (AngryCnt < 240)
+  {
+    goto EndeClappingSmileys;
+  }
 
   if (lightsActivated)
     RGB_Magenta();
   clapLid_RGB();
   if (OledActivated)
     drawSmiley(3);
-  
+
   if (lightsActivated)
   {
     RGB_Red();
     RGB_changeLightMode(8);
     RGB_wait(DELAY_XSHORT);
   }
-  EndeClappingSmileys:
+EndeClappingSmileys:
   if (lightsActivated)
     RGB_Off();
   clearDisplay();
@@ -533,7 +549,10 @@ const void runAngry_RGB()
   RGB_wait(DELAY_XSHORT);
   switchServo.moveWithActionSlow(SWITCH_END_POSITION, LightningMode);
   switchServo.moveWithActionSlow(SWITCH_HALF_POSITION, LightningMode);
-  if(AngryCnt<96){goto EndeRunAngry;}
+  if (AngryCnt < 96)
+  {
+    goto EndeRunAngry;
+  }
   RGB_wait(DELAY_XSHORT);
   switchServo.moveWithActionFast(SWITCH_END_POSITION, LightningMode);
   switchServo.moveWithActionFast(SWITCH_HALF_POSITION, LightningMode);
@@ -541,7 +560,10 @@ const void runAngry_RGB()
   switchServo.moveWithActionFast(SWITCH_HALF_POSITION, LightningMode);
   switchServo.moveWithActionXFast(SWITCH_END_POSITION, LightningMode);
   switchServo.moveWithActionSlow(SWITCH_START_POSITION, LightningMode);
-  if(AngryCnt<160){goto EndeRunAngry;}
+  if (AngryCnt < 160)
+  {
+    goto EndeRunAngry;
+  }
   Range_Alarm(AngryCnt > 200);
   switchServo.moveWithActionXFast(SWITCH_HALF_POSITION, LightningMode);
   RGB_wait(DELAY_XSHORT);
@@ -558,7 +580,7 @@ const void runAngry_RGB()
   switchServo.moveWithActionXFast(SWITCH_HALF_POSITION, LightningMode);
   switchServo.moveWithActionXFast(SWITCH_END_POSITION, LightningMode);
   switchServo.moveWithActionSlow(SWITCH_START_POSITION, LightningMode);
-  EndeRunAngry:;
+EndeRunAngry:;
 }
 
 const void ModeSelection()
@@ -654,6 +676,7 @@ const void init_UselessBox()
 
 const void run()
 {
+  ModeSelection();
   switch (playCount % 10)
   {
   case 0:
@@ -708,7 +731,6 @@ const void run()
   default:
     break;
   }
-  ModeSelection();
 
   playCount++;
 }
@@ -786,7 +808,7 @@ const void UselessBox()
 
               Serial.print(AngryCnt);
               Serial.println(". Harmonie");
-              AngryCnt-=10;
+              AngryCnt -= 10;
               if (AngryCnt < 1)
                 AngryCnt = 1;
 
@@ -855,13 +877,13 @@ const void UselessBox()
         x = 10;
       if (x < 0)
       {
-        
-  now = millis(); //  Update current time
-  if ((now - lasttimeColourChange) >= durationChange)
-  { //  Check for expired time
-    lasttimeColourChange = now;
-        x = random(0, 10);
-  }
+
+        now = millis(); //  Update current time
+        if ((now - lasttimeColourChange) >= durationChange)
+        { //  Check for expired time
+          lasttimeColourChange = now;
+          x = random(0, 10);
+        }
       }
       Serial.print("UselessBox");
       Serial.println(x);

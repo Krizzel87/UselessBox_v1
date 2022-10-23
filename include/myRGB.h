@@ -2,7 +2,6 @@
 #ifndef myRGB_h
 #define myRGB_h
 
-
 #include <Adafruit_NeoPixel.h>
 #ifdef __AVR__
 #include <avr/power.h> // Required for 16 MHz Adafruit Trinket
@@ -18,7 +17,7 @@ unsigned long pixelPrevious = 0;      // Previous Pixel Millis
 unsigned long patternPrevious = 0;    // Previous Pattern Millis
 int patternCurrent = 0;               // Current Pattern Number
 unsigned long patternInterval = 5000; // Pattern Interval (ms)
-unsigned long pixelInterval = 50;               // Pixel Interval (ms)
+unsigned long pixelInterval = 50;     // Pixel Interval (ms)
 int pixelQueue = 0;                   // Pattern Pixel Queue
 int pixelCycle = 0;                   // Pattern Pixel Cycle
 uint16_t pixelCurrent = 0;            // Pattern Current Pixel Number
@@ -82,40 +81,52 @@ void RGB_Cyan()
 
 void RGB_Random()
 {
+
     pixels.setPixelColor(0, pixels.Color(random(0, 255), random(0, 255), random(0, 255)));
     pixels.show(); // Send the updated pixel colors to the hardware.
     delay(10);
 }
+
+unsigned long RandomColourPrevious=0;
+unsigned long RandomColourInterval=DELAY_LONG;
+
 void RGB_RandomColour()
 {
-    switch (millis() % 7)
-    {
-    case 0:
-        pixels.setPixelColor(0, pixels.Color(0, random(0, 255), random(0, 255)));
-        break;
-    case 1:
-        pixels.setPixelColor(0, pixels.Color(random(0, 255), 0, random(0, 255)));
-        break;
-    case 2:
-        pixels.setPixelColor(0, pixels.Color(random(0, 255), random(0, 255), 0));
-        break;
-    case 3:
-        pixels.setPixelColor(0, pixels.Color(0, 0, random(0, 255)));
-        break;
-    case 4:
-        pixels.setPixelColor(0, pixels.Color(random(0, 255), 0, 0));
-        break;
-    case 5:
-        pixels.setPixelColor(0, pixels.Color(0, random(0, 255), 0));
-        break;
-    case 6:
-        pixels.setPixelColor(0, pixels.Color(random(0, 255), random(0, 255), random(0, 255)));
-        break;
-    default:
-        break;
+    unsigned long currentMillis = millis(); //  Update current time
+    if ((currentMillis - RandomColourPrevious) >= RandomColourInterval)
+    { //  Check for expired time
+        RandomColourPrevious = currentMillis;
+        for (uint16_t i = 0; i < pixelNumber; i++)
+        {
+            switch (millis() % 7)
+            {
+            case 0:
+                pixels.setPixelColor(0, pixels.Color(0, random(0, 255), random(0, 255)));
+                break;
+            case 1:
+                pixels.setPixelColor(0, pixels.Color(random(0, 255), 0, random(0, 255)));
+                break;
+            case 2:
+                pixels.setPixelColor(0, pixels.Color(random(0, 255), random(0, 255), 0));
+                break;
+            case 3:
+                pixels.setPixelColor(0, pixels.Color(0, 0, random(0, 255)));
+                break;
+            case 4:
+                pixels.setPixelColor(0, pixels.Color(random(0, 255), 0, 0));
+                break;
+            case 5:
+                pixels.setPixelColor(0, pixels.Color(0, random(0, 255), 0));
+                break;
+            case 6:
+                pixels.setPixelColor(0, pixels.Color(random(0, 255), random(0, 255), random(0, 255)));
+                break;
+            default:
+                break;
+            }
+        }
     }
     pixels.show(); // Send the updated pixel colors to the hardware.
-    delay(10);
 }
 
 void RGBtest()
@@ -170,7 +181,7 @@ void RGB_colorWipe(uint32_t color, int wait, bool ModeNoDelay = false)
 
     if (ModeNoDelay)
     {
-        if (pixelInterval !=  (wait))
+        if (pixelInterval != (wait))
             pixelInterval = wait;                  //  Update delay time
         pixels.setPixelColor(pixelCurrent, color); //  Set pixel's color (in RAM)
         pixels.show();                             //  Update strip to match
@@ -363,9 +374,9 @@ void RGB_NoDelay_Singel_Blink_Red()
     }
 
     if (currentMillis - pixelPrevious >= pixelInterval)
-    {                                  //  Check for expired time
-        pixelPrevious = currentMillis; //  Run current frame
-            RGB_theaterChase(pixels.Color(127, 0, 0), 50, true); // Red
+    {                                                        //  Check for expired time
+        pixelPrevious = currentMillis;                       //  Run current frame
+        RGB_theaterChase(pixels.Color(127, 0, 0), 50, true); // Red
     }
 }
 
