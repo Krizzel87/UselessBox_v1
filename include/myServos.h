@@ -16,7 +16,9 @@ public:
   void moveSlowTo(int position);
   void moveTo(int position);
   void moveWithActionSlow(int newPosition, void (*func)());
+  void moveWithActionXSlow(int newPosition, void (*func)());
   void moveWithActionFast(int newPosition, void (*func)());
+  void moveWithActionXFast(int newPosition, void (*func)());
   void changeEasingRandom();
   void changeEasingNext();
   void changeEasingBouncingRandom();
@@ -94,20 +96,10 @@ void SpeedServo::_moveTo(int newPosition, int stepDelay)
   _lastPosition = newPosition;
 }
 
-void SpeedServo::moveWithActionSlow(int newPosition, void (*func)())
-{
-  uint_fast16_t duration = 90000 / SLOW_MOVE_DELAY * 2; // 90.000/90=1000ms 2s
-  _servo.startEaseToD(newPosition, duration);
-  //    Servo1.startEaseToD((544 + ((2400 - 544) / 4)), 1000); // Alternatively you can specify the target as microsecond value
-
-  while (_servo.isMoving())
-  {
-    func();
-  }
-}
+// Move duration 500ms
 void SpeedServo::moveWithActionFast(int newPosition, void (*func)())
 {
-  uint_fast16_t duration = 90000 / Fast_MOVE_DELAY; // 90.000/360=250ms 125ms
+  uint_fast16_t duration = 500; // 90.000/360= 250ms 125ms
   _servo.startEaseToD(newPosition, duration);
   //    Servo1.startEaseToD((544 + ((2400 - 544) / 4)), 1000); // Alternatively you can specify the target as microsecond value
   while (_servo.isMoving())
@@ -115,8 +107,47 @@ void SpeedServo::moveWithActionFast(int newPosition, void (*func)())
 
     func();
   }
+  delay(20);
 }
 
+// Move duration 250ms
+void SpeedServo::moveWithActionXFast(int newPosition, void (*func)())
+{
+  uint_fast16_t duration = 250; // 90.000/360=250ms 
+  _servo.startEaseToD(newPosition, duration);
+  //    Servo1.startEaseToD((544 + ((2400 - 544) / 4)), 1000); // Alternatively you can specify the target as microsecond value
+  while (_servo.isMoving())
+  {
+
+    func();
+  }
+  delay(20);
+}
+
+// Move duration 1000ms 
+void SpeedServo::moveWithActionSlow(int newPosition, void (*func)())
+{
+  uint_fast16_t duration = 1000; // 90.000/ 90=1000ms 2s
+  _servo.startEaseToD(newPosition, duration);
+  //    Servo1.startEaseToD((544 + ((2400 - 544) / 4)), 1000); // Alternatively you can specify the target as microsecond value
+
+  while (_servo.isMoving())
+  {
+    func();
+  }
+}
+// Move duration 2s
+void SpeedServo::moveWithActionXSlow(int newPosition, void (*func)())
+{
+  uint_fast16_t duration = 2000; // 90.000/90*2= 1000ms 2s
+  _servo.startEaseToD(newPosition, duration);
+  //    Servo1.startEaseToD((544 + ((2400 - 544) / 4)), 1000); // Alternatively you can specify the target as microsecond value
+
+  while (_servo.isMoving())
+  {
+    func();
+  }
+}
 #define NUMBER_OF_EASING_TYPES_TO_SHOW 14
 uint_fast8_t EasingTfypesArray[2][NUMBER_OF_EASING_TYPES_TO_SHOW] =
     {{EASE_LINEAR, EASE_QUADRATIC_IN_OUT, EASE_CUBIC_IN_OUT,
