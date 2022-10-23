@@ -16,16 +16,16 @@ Tested with ESP12F
 - clapping Smileys
 - Angrymode for Color selection
 
-### OLED SSD1306
-u8g2
-Logos
-Smiles
-SpaceTrash
+### Display SSD1306 
+Implemented u8g2 Lib
+- Logos
+- Smiles
+- SpaceTrash
 
 ### SERVO Features
 Implemented ServoEasing from https://github.com/ArminJo/ServoEasing as Servo Driver for Smoothness
 - 14 Easing Types
-- 2 different Speed Modes
+- 4 different Speed Modes
 
 ### RGB Features
 ADAFRUIT NEOPIXELS WS2812B
@@ -33,9 +33,11 @@ ADAFRUIT NEOPIXELS WS2812B
 - RandomRGB
 - rainbow
 - rainbowTheater
-- Blink
+- BlinkRed
+- RangeColour 2 Modes
 
-### APDS9986
+### Proximity / Gesten Sensor APDS9986
+Implemented sparkfun/SparkFun APDS9960 RGB and Gesture Sensor
 - auto calibration
 - bool Up Down via Proximity
 
