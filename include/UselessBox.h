@@ -223,6 +223,12 @@ const void flipSwitchFast_RGB()
   switchServo.moveWithActionFast(SWITCH_START_POSITION, LightningMode);
 }
 
+//#####################################################################################
+//
+//Moves
+//
+//#####################################################################################
+
 const void clapLid_RGB()
 {
   openLidFast_RGB();
@@ -238,6 +244,7 @@ const void runSlow_RGB()
 
 const void runWaitThenFast_RGB()
 {
+  
   RGB_wait(DELAY_XLONG);
   flipSwitchFast_RGB();
 }
@@ -283,9 +290,14 @@ const void runFastWithDelay_RGB()
 const void runClap_RGB()
 {
   clapLid_RGB();
+  
+  if(AngryCnt<80){goto EndeRunClap;}
   clapLid_RGB();
+  if(AngryCnt<160){goto EndeRunClap;}
   clapLid_RGB();
+  if(AngryCnt<240){goto EndeRunClap;}
   clapLid_RGB();
+  EndeRunClap:
   openLidFast_RGB();
   flipSwitchFast_RGB();
   closeLidFast_RGB();
@@ -324,27 +336,39 @@ const void clappingSmileys()
   clapLid_RGB();
   if (OledActivated)
     drawSmiley(0);
+  
+  if(AngryCnt<80){goto EndeClappingSmileys;}
+
   if (lightsActivated)
     RGB_Cyan();
   clapLid_RGB();
   if (OledActivated)
     drawSmiley(1);
+
+  
+  if(AngryCnt<160){goto EndeClappingSmileys;}
+
   if (lightsActivated)
     RGB_Blue();
   clapLid_RGB();
   if (OledActivated)
     drawSmiley(2);
+
+  if(AngryCnt<240){goto EndeClappingSmileys;}
+
   if (lightsActivated)
     RGB_Magenta();
   clapLid_RGB();
   if (OledActivated)
     drawSmiley(3);
+  
   if (lightsActivated)
   {
     RGB_Red();
-    RGB_changeLightMode(7);
+    RGB_changeLightMode(8);
     RGB_wait(DELAY_XSHORT);
   }
+  EndeClappingSmileys:
   if (lightsActivated)
     RGB_Off();
   clearDisplay();
@@ -509,6 +533,7 @@ const void runAngry_RGB()
   RGB_wait(DELAY_XSHORT);
   switchServo.moveWithActionSlow(SWITCH_END_POSITION, LightningMode);
   switchServo.moveWithActionSlow(SWITCH_HALF_POSITION, LightningMode);
+  if(AngryCnt<96){goto EndeRunAngry;}
   RGB_wait(DELAY_XSHORT);
   switchServo.moveWithActionFast(SWITCH_END_POSITION, LightningMode);
   switchServo.moveWithActionFast(SWITCH_HALF_POSITION, LightningMode);
@@ -516,6 +541,7 @@ const void runAngry_RGB()
   switchServo.moveWithActionFast(SWITCH_HALF_POSITION, LightningMode);
   switchServo.moveWithActionXFast(SWITCH_END_POSITION, LightningMode);
   switchServo.moveWithActionSlow(SWITCH_START_POSITION, LightningMode);
+  if(AngryCnt<160){goto EndeRunAngry;}
   Range_Alarm(AngryCnt > 200);
   switchServo.moveWithActionXFast(SWITCH_HALF_POSITION, LightningMode);
   RGB_wait(DELAY_XSHORT);
@@ -532,6 +558,7 @@ const void runAngry_RGB()
   switchServo.moveWithActionXFast(SWITCH_HALF_POSITION, LightningMode);
   switchServo.moveWithActionXFast(SWITCH_END_POSITION, LightningMode);
   switchServo.moveWithActionSlow(SWITCH_START_POSITION, LightningMode);
+  EndeRunAngry:
 }
 
 const void ModeSelection()
