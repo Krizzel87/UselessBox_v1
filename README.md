@@ -1,4 +1,6 @@
-# UselessBox_v1
+# UselessBox_OneHDFun
+![image](https://github.com/Krizzel87/UselessBox_v1/blob/master/media/UselessBox.png)
+
 Idea and build from https://github.com/balassy/useless-box
 
 Build is compatible to ESP32 ESP12F Arduino Mega 2560
@@ -34,3 +36,5 @@ Blink
 
 ### APDS9986
 added new Features, auto calibration
+
+
