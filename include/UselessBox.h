@@ -558,7 +558,7 @@ const void runAngry_RGB()
   switchServo.moveWithActionXFast(SWITCH_HALF_POSITION, LightningMode);
   switchServo.moveWithActionXFast(SWITCH_END_POSITION, LightningMode);
   switchServo.moveWithActionSlow(SWITCH_START_POSITION, LightningMode);
-  EndeRunAngry:
+  EndeRunAngry:;
 }
 
 const void ModeSelection()
