@@ -43,14 +43,14 @@ long Activate_RGBcnt_duration = 6;
 unsigned long now, lasttimeSwitch = 0;
 unsigned long durationSwitch = 12000;
 
-long AngryCnt = 255;
+long AngryCnt = 0;
 long AngryPerLidOpen = 20;
 long AngryPerSwitch = 50;
 long AngryMax = 255;
 long AngryOledCnt = 100;
 long AngryRGBCnt = 150;
 unsigned long lasttimeAngry = 0;
-unsigned long durationAngry = 250;
+unsigned long durationAngry = 50;
 
 unsigned long RainbowPrevious = 0;
 unsigned long RainbowInterval = 4000;
@@ -759,7 +759,7 @@ const void UselessBox()
 
               Serial.print(AngryCnt);
               Serial.println(". Harmonie");
-              AngryCnt--;
+              AngryCnt-=10;
               if (AngryCnt < 1)
                 AngryCnt = 1;
 
