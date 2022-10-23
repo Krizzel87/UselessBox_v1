@@ -40,7 +40,7 @@ long Activate_Oledcnt_duration = 6;
 long Activate_RGBcnt = 9;
 long Activate_RGBcnt_duration = 6;
 
-unsigned long now, lasttimeSwitch = 0;
+unsigned long now, lasttimeSwitch, lastChangeMode = 0;
 unsigned long durationSwitch = 12000;
 
 long AngryCnt = 0;
@@ -633,7 +633,14 @@ const void ModeSelection()
     if (x > 10)
       x = 10;
     if (x < 0)
-      x = random(0, 10);
+    {
+      now = millis();
+      if (now + 5000 >= lastChangeMode)
+      {
+        lastChangeMode = now;
+        x = random(0, 10);
+      }
+    }
     Serial.print("Modeselection");
     Serial.println(x);
     RGB_changeLightMode(x);
@@ -818,6 +825,22 @@ const void UselessBox()
           }
           else
           {
+            int x = round(AngryCnt - AngryRGBCnt) / ((AngryMax - AngryRGBCnt) / 10); // maxAnger - AngryRGBCnt   44-10   34  11   3.4
+            if (x > 10)
+              x = 10;
+            if (x < 0)
+            {
+
+              now = millis(); //  Update current time
+              if ((now - lasttimeColourChange) >= durationChange)
+              { //  Check for expired time
+                lasttimeColourChange = now;
+                x = random(0, 10);
+              }
+            }
+            Serial.print("UselessBox Lid");
+            Serial.println(x);
+            RGB_changeLightMode(x);
             LightningMode();
           }
         }
@@ -870,7 +893,7 @@ const void UselessBox()
 
   if (lightsActivated)
   {
-    if (!ActivateRainbow)
+    if (!ActivateRainbow&&!isLidOpen)
     {
       int x = round(AngryCnt - AngryRGBCnt) / ((AngryMax - AngryRGBCnt) / 10); // maxAnger - AngryRGBCnt   44-10   34  11   3.4
       if (x > 10)
@@ -885,7 +908,7 @@ const void UselessBox()
           x = random(0, 10);
         }
       }
-      Serial.print("UselessBox");
+      Serial.print("UselessBox Ende");
       Serial.println(x);
       RGB_changeLightMode(x);
     }
