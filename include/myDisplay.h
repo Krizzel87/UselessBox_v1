@@ -1871,13 +1871,8 @@ void SpaceTrash()
 
     } while (!(pinstateStart != digitalRead(PIN_SWITCH)) && !gameover);
 }
-int cnt_logo = 0;
-void drawSmileyStart()
-{
-    cnt_logo = 0;
-}
 
-void drawSmiley()
+void drawSmiley(int cnt_logo = 0)
 {
 
     u8g2.clearBuffer();
@@ -1904,7 +1899,7 @@ void drawSmiley()
     u8g2.sendBuffer();
     cnt_logo++;
 }
-void drawLogo()
+void drawLogo(int cnt_logo = 0)
 {
     u8g2.clearBuffer();
     switch (cnt_logo % 4)

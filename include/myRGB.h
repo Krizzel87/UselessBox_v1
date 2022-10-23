@@ -40,43 +40,51 @@ void RGB_Off()
 {
     pixels.setPixelColor(0, pixels.Color(0, 0, 0));
     pixels.show(); // Send the updated pixel colors to the hardware.
+    delay(10);
 }
 void RGB_Red()
 {
     pixels.setPixelColor(0, pixels.Color(255, 0, 0));
     pixels.show(); // Send the updated pixel colors to the hardware.
+    delay(10);
 }
 void RGB_Green()
 {
     pixels.setPixelColor(0, pixels.Color(0, 255, 0));
     pixels.show(); // Send the updated pixel colors to the hardware.
+    delay(10);
 }
 void RGB_Blue()
 {
     pixels.setPixelColor(0, pixels.Color(0, 0, 255));
     pixels.show(); // Send the updated pixel colors to the hardware.
+    delay(10);
 }
 
 void RGB_Yellow()
 {
     pixels.setPixelColor(0, pixels.Color(255, 255, 0));
     pixels.show(); // Send the updated pixel colors to the hardware.
+    delay(10);
 }
 void RGB_Magenta()
 {
     pixels.setPixelColor(0, pixels.Color(255, 0, 255));
     pixels.show(); // Send the updated pixel colors to the hardware.
+    delay(10);
 }
 void RGB_Cyan()
 {
     pixels.setPixelColor(0, pixels.Color(0, 255, 255));
     pixels.show(); // Send the updated pixel colors to the hardware.
+    delay(10);
 }
 
 void RGB_Random()
 {
     pixels.setPixelColor(0, pixels.Color(random(0, 255), random(0, 255), random(0, 255)));
     pixels.show(); // Send the updated pixel colors to the hardware.
+    delay(10);
 }
 void RGB_RandomColour()
 {
@@ -107,6 +115,7 @@ void RGB_RandomColour()
         break;
     }
     pixels.show(); // Send the updated pixel colors to the hardware.
+    delay(10);
 }
 
 void RGBtest()
