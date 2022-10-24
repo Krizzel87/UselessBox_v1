@@ -427,7 +427,7 @@ void initDisplay(void)
     u8g2_prepare();
     u8g2.drawStrX2(0, 0, "Fuer Ingo");
     u8g2.drawStrX2(0, 20, "Matzollek");
-    u8g2.drawStrX2(0, 60, "By Kriz & Steen");
+    u8g2.drawStr(0, 54, "By Kriz & Steen");
     u8g2.sendBuffer();
     delay(1000);
 }
