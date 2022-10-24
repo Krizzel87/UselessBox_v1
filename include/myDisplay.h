@@ -1912,19 +1912,28 @@ void drawSmiley(int cnt_logo = 0)
 void drawLogo(int cnt_logo = 0)
 {
     u8g2.clearBuffer();
-    switch (cnt_logo % 4)
+    switch (cnt_logo % 7)
     {
     case 0:
-        u8g2.drawXBMP(0, 0, 127, 63, logo_jurid);
+        u8g2.drawXBMP(0, 0, 127, 63, logo_AlliedSignal);
         break;
     case 1:
-        u8g2.drawXBMP(0, 0, 127, 63, logo_honeywell);
+        u8g2.drawXBMP(0, 0, 127, 63, logo_Bendix);
         break;
     case 2:
-        u8g2.drawXBMP(0, 0, 127, 63, logo_FederalMogul);
+        u8g2.drawXBMP(0, 0, 127, 63, logo_Dr1v);
         break;
     case 3:
-        u8g2.drawXBMP(0, 0, 127, 63, logo_Dr1v);
+        u8g2.drawXBMP(0, 0, 127, 63, logo_FederalMogul);
+        break;
+    case 4:
+        u8g2.drawXBMP(0, 0, 127, 63, logo_honeywell);
+        break;
+    case 5:
+        u8g2.drawXBMP(0, 0, 127, 63, logo_jurid);
+        break;
+    case 6:
+        u8g2.drawXBMP(0, 0, 127, 63, logo_Tenneco);
         break;
     default:
         break;

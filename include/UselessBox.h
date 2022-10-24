@@ -906,7 +906,7 @@ const void UselessBox()
 #endif
           AngryCnt += AngryPerLidOpen;
           if (OledActivated && AngryCnt <= AngryRGBCnt)
-            drawLogo(random(0, 3));
+            drawLogo(random(0, 6));
           if (OledActivated && AngryCnt > AngryRGBCnt)
             drawSmiley((AngryCnt - AngryRGBCnt) / ((AngryMax - AngryRGBCnt) / 4));
           changeTypeLid();
