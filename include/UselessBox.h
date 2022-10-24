@@ -22,7 +22,7 @@ const void initSerial()
 }
 
 int lastSwitchState = 0;
-long playCount = 0;
+long playCount = 10;
 
 bool isLidOpen = false;
 bool monitorSensor = false;
@@ -136,7 +136,7 @@ const void RGB_changeLightMode(int LightningStep)
     LightningMode = &RGB_Magenta;
     break;
   case 7:
-    LightningMode = &RGB_Random;
+    LightningMode = &RGB_NoDelay_Singel_Blink_Random;
     break;
   case 8:
     LightningMode = &RGB_NoDelay_Singel_Blink_Red;
@@ -583,16 +583,43 @@ const void runAngry_RGB()
 EndeRunAngry:;
 }
 
+void RGB_Angry_select()
+{
+  int x = round(AngryCnt - AngryRGBCnt) / ((AngryMax - AngryRGBCnt) / 10); // maxAnger - AngryRGBCnt   44-10   34  11   3.4
+  if (x > 10)
+  {
+    x = 10;
+    RGB_changeLightMode(x);
+  }
+  else if (x < 0)
+  {
+
+    now = millis(); //  Update current time
+    if ((now - lasttimeColourChange) >= durationChange)
+    { //  Check for expired time
+      lasttimeColourChange = now;
+      x = random(0, 10);
+      Serial.print("RGB_Angry");
+      Serial.println(x);
+      RGB_changeLightMode(x);
+    }
+  }
+  else
+  {
+    RGB_changeLightMode(x);
+  }
+}
+
 const void ModeSelection()
 {
 #ifdef DEBUG_BOX
   if (monitorSensor)
   {
-    Serial.println("Activate RangeSensor");
+    Serial.print("Activate RangeSensor");
   }
   else
   {
-    Serial.println("Deactivate RangeSensor");
+    Serial.print("Deactivate RangeSensor");
   }
 #endif
 
@@ -600,14 +627,14 @@ const void ModeSelection()
   if ((lightcnt >= Activate_RGBcnt && lightcnt <= Activate_RGBcnt + Activate_RGBcnt_duration) || AngryCnt >= AngryRGBCnt)
   {
 #ifdef DEBUG_BOX
-    Serial.println("Activate RGB Lights");
+    Serial.print("\tActivate RGB Lights");
 #endif
     lightsActivated = true;
   }
   else
   {
 #ifdef DEBUG_BOX
-    Serial.println("Dectivate RGB Lights");
+    Serial.print("\tDeactivate RGB Lights");
 #endif
     lightsActivated = false;
   }
@@ -616,14 +643,14 @@ const void ModeSelection()
   if ((oledcnt >= Activate_Oledcnt && oledcnt <= Activate_Oledcnt + Activate_Oledcnt_duration) || AngryCnt >= AngryOledCnt)
   {
 #ifdef DEBUG_BOX
-    Serial.println("Activate Oled");
+    Serial.print("\tActivate Oled");
 #endif
     OledActivated = true;
   }
   else
   {
 #ifdef DEBUG_BOX
-    Serial.println("Deactivate Oled");
+    Serial.print("\tDeactivate Oled");
 #endif
     OledActivated = false;
   }
@@ -641,7 +668,7 @@ const void ModeSelection()
         x = random(0, 10);
       }
     }
-    Serial.print("Modeselection");
+    Serial.print("\tLightMode;");
     Serial.println(x);
     RGB_changeLightMode(x);
   }
@@ -774,27 +801,10 @@ const void UselessBox()
     led.turnOff();
     lasttimeAngry = millis();
   }
-  else
+  else // not isSwitchTurnedOn
   {
     if (inRange)
     {
-      if (!isLidOpen && monitorSensor)
-      {
-#ifdef DEBUG_BOX
-        Serial.print(AngryCnt);
-        Serial.println(". in rang opening lid");
-#endif
-        AngryCnt += AngryPerLidOpen;
-        if (OledActivated && AngryCnt <= AngryRGBCnt)
-          drawLogo(random(0, 3));
-        if (OledActivated && AngryCnt > AngryRGBCnt)
-          drawSmiley((AngryCnt - AngryRGBCnt) / ((AngryMax - AngryRGBCnt) / 4));
-        changeTypeLid();
-        openLidFast_RGB();
-        RainbowPrevious = millis();
-        ActivateRainbow = false;
-        lasttimeAngry = now;
-      }
       if (isLidOpen)
       {
         if (lightsActivated)
@@ -808,11 +818,10 @@ const void UselessBox()
           if (ActivateRainbow)
           {
             RGB_NoDelay_Singel_rainbow();
-
+            //  Check for expired time
             if ((currentMillisRange - HamoniePrevious) >= HamonieInterval)
-            { //  Check for expired time
+            {
               HamoniePrevious = currentMillisRange;
-
               Serial.print(AngryCnt);
               Serial.println(". Harmonie");
               AngryCnt -= 10;
@@ -823,42 +832,50 @@ const void UselessBox()
                 drawSmiley((AngryCnt - AngryRGBCnt) / ((AngryMax - AngryRGBCnt) / 4));
             }
           }
-          else
+          else // not ActivateRainbow
           {
-            int x = round(AngryCnt - AngryRGBCnt) / ((AngryMax - AngryRGBCnt) / 10); // maxAnger - AngryRGBCnt   44-10   34  11   3.4
-            if (x > 10)
-              x = 10;
-            if (x < 0)
-            {
-
-              now = millis(); //  Update current time
-              if ((now - lasttimeColourChange) >= durationChange)
-              { //  Check for expired time
-                lasttimeColourChange = now;
-                x = random(0, 10);
-              }
-            }
-            Serial.print("UselessBox Lid");
-            Serial.println(x);
-            RGB_changeLightMode(x);
+            RGB_Angry_select();
             LightningMode();
           }
         }
+        else // not lightsActivated
+        {
+        }
       }
-    }
-    else if (isLidOpen && !monitorSensor)
-    {
+      else // not isLidOpen               LidClosed
+      {
+        if (monitorSensor)
+        {
 #ifdef DEBUG_BOX
-      Serial.print(AngryCnt);
-      Serial.println(". not in range isLidOpen, !monitorSensor");
+          Serial.print(AngryCnt);
+          Serial.println(". in rang opening lid");
 #endif
-      if (lightsActivated)
-        RGB_Off();
-    }
+          AngryCnt += AngryPerLidOpen;
+          if (OledActivated && AngryCnt <= AngryRGBCnt)
+            drawLogo(random(0, 3));
+          if (OledActivated && AngryCnt > AngryRGBCnt)
+            drawSmiley((AngryCnt - AngryRGBCnt) / ((AngryMax - AngryRGBCnt) / 4));
+          changeTypeLid();
+          openLidFast_RGB();
+          RainbowPrevious = millis();
+          ActivateRainbow = false;
+          lasttimeAngry = now;
+        }
+      }
+    } 
     else // not in Range
     {
       if (isLidOpen)
       {
+        if (!monitorSensor)
+        {
+#ifdef DEBUG_BOX
+          Serial.print(AngryCnt);
+          Serial.println(". not in range isLidOpen, !monitorSensor");
+#endif
+          if (lightsActivated)
+            RGB_Off();
+        }
 #ifdef DEBUG_BOX
         Serial.print(AngryCnt);
         Serial.println(". not in range closing lid");
@@ -868,9 +885,7 @@ const void UselessBox()
           RGB_Off();
         clearDisplay();
         lasttimeAngry = now;
-
         ModeSelection();
-
         delay(10);
       }
     }
@@ -893,24 +908,9 @@ const void UselessBox()
 
   if (lightsActivated)
   {
-    if (!ActivateRainbow&&!isLidOpen)
+    if (!ActivateRainbow && !isLidOpen)
     {
-      int x = round(AngryCnt - AngryRGBCnt) / ((AngryMax - AngryRGBCnt) / 10); // maxAnger - AngryRGBCnt   44-10   34  11   3.4
-      if (x > 10)
-        x = 10;
-      if (x < 0)
-      {
-
-        now = millis(); //  Update current time
-        if ((now - lasttimeColourChange) >= durationChange)
-        { //  Check for expired time
-          lasttimeColourChange = now;
-          x = random(0, 10);
-        }
-      }
-      Serial.print("UselessBox Ende");
-      Serial.println(x);
-      RGB_changeLightMode(x);
+      RGB_Angry_select();
     }
   }
   else
@@ -921,4 +921,5 @@ const void UselessBox()
 
   delay(10);
 }
+
 #endif

@@ -79,55 +79,54 @@ void RGB_Cyan()
     delay(10);
 }
 
-void RGB_Random()
+uint32_t RGB_RandomColour()
 {
 
-    pixels.setPixelColor(0, pixels.Color(random(0, 255), random(0, 255), random(0, 255)));
-    pixels.show(); // Send the updated pixel colors to the hardware.
-    delay(10);
-}
-
-unsigned long RandomColourPrevious=0;
-unsigned long RandomColourInterval=DELAY_LONG;
-
-void RGB_RandomColour()
-{
-    unsigned long currentMillis = millis(); //  Update current time
-    if ((currentMillis - RandomColourPrevious) >= RandomColourInterval)
-    { //  Check for expired time
-        RandomColourPrevious = currentMillis;
-        for (uint16_t i = 0; i < pixelNumber; i++)
-        {
-            switch (millis() % 7)
-            {
-            case 0:
-                pixels.setPixelColor(0, pixels.Color(0, random(0, 255), random(0, 255)));
-                break;
-            case 1:
-                pixels.setPixelColor(0, pixels.Color(random(0, 255), 0, random(0, 255)));
-                break;
-            case 2:
-                pixels.setPixelColor(0, pixels.Color(random(0, 255), random(0, 255), 0));
-                break;
-            case 3:
-                pixels.setPixelColor(0, pixels.Color(0, 0, random(0, 255)));
-                break;
-            case 4:
-                pixels.setPixelColor(0, pixels.Color(random(0, 255), 0, 0));
-                break;
-            case 5:
-                pixels.setPixelColor(0, pixels.Color(0, random(0, 255), 0));
-                break;
-            case 6:
-                pixels.setPixelColor(0, pixels.Color(random(0, 255), random(0, 255), random(0, 255)));
-                break;
-            default:
-                break;
-            }
-        }
+    switch (millis() % 7)
+    {
+    case 0:
+        return pixels.Color(0, random(0, 255), random(0, 255));
+        break;
+    case 1:
+        return pixels.Color(random(0, 255), 0, random(0, 255));
+        break;
+    case 2:
+        return pixels.Color(random(0, 255), random(0, 255), 0);
+        break;
+    case 3:
+        return pixels.Color(0, 0, random(0, 255));
+        break;
+    case 4:
+        return pixels.Color(random(0, 255), 0, 0);
+        break;
+    case 5:
+        return pixels.Color(0, random(0, 255), 0);
+        break;
+    case 6:
+        return pixels.Color(random(0, 255), random(0, 255), random(0, 255));
+        break;
+    default:
+        return 0;
+        break;
     }
-    pixels.show(); // Send the updated pixel colors to the hardware.
 }
+void RGB_Random(int wait)
+{
+
+    if (pixelInterval != (wait))
+        pixelInterval = wait;                  //  Update delay time
+    pixels.setPixelColor(pixelCurrent, RGB_RandomColour()); //  Set pixel's color (in RAM)
+    pixels.show();                             //  Update strip to match
+    pixelCurrent++;                            //  Advance current pixel
+    if (pixelCurrent >= pixelNumber)           //  Loop the pattern from the first LED
+        pixelCurrent = 0;
+
+
+}
+
+unsigned long RandomColourPrevious = 0;
+unsigned long RandomColourInterval = DELAY_LONG;
+
 
 void RGBtest()
 {
@@ -377,6 +376,21 @@ void RGB_NoDelay_Singel_Blink_Red()
     {                                                        //  Check for expired time
         pixelPrevious = currentMillis;                       //  Run current frame
         RGB_theaterChase(pixels.Color(127, 0, 0), 50, true); // Red
+    }
+}
+
+void RGB_NoDelay_Singel_Blink_Random()
+{
+    unsigned long currentMillis = millis(); //  Update current time
+    if ((currentMillis - patternPrevious) >= patternInterval)
+    { //  Check for expired time
+        patternPrevious = currentMillis;
+    }
+
+    if (currentMillis - pixelPrevious >= pixelInterval)
+    {                                  //  Check for expired time
+        pixelPrevious = currentMillis; //  Run current frame
+        RGB_Random(250);            // Red
     }
 }
 
