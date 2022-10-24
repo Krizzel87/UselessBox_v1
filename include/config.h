@@ -82,10 +82,10 @@ const int SWITCH_HALF_POSITION = 90;
 // Servo Actio delays
 
 const int DELAY_XSHORT = 500;
-const int DELAY_SHORT = 1500;
-const int DELAY_MIDDEL = 3000;
-const int DELAY_LONG = 4000;
-const int DELAY_XLONG = 5000;
+const int DELAY_SHORT = 1000;
+const int DELAY_MIDDEL = 2000;
+const int DELAY_LONG = 3000;
+const int DELAY_XLONG = 4000;
 const bool AutoFireON = true;
 
 #endif

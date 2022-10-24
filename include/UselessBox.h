@@ -22,7 +22,7 @@ const void initSerial()
 }
 
 int lastSwitchState = 0;
-long playCount = 10;
+long playCount = 9;
 
 bool isLidOpen = false;
 bool monitorSensor = false;
@@ -56,7 +56,7 @@ unsigned long RainbowPrevious = 0;
 unsigned long RainbowInterval = 7000;
 
 unsigned long lasttimeColourChange = 0;
-unsigned long durationChange = 5000;
+unsigned long durationChange = 2500;
 
 unsigned long HamoniePrevious = 0;
 unsigned long HamonieInterval = 10;
@@ -81,8 +81,8 @@ const void initServos()
 
 #ifdef DEBUG_BOX
   Serial.println(F("START " __FILE__ " from " __DATE__ "\r\nUsing library version " VERSION_SERVO_EASING));
-  Serial.println(F("Attach LID servo at pin " STR(PIN_LID_SERVO)));
-  Serial.println(F("Attach SWITCH servo at pin " STR(PIN_SWITCH_SERVO)));
+  Serial.println(F("Attach LID servo at pin " STR(15)));
+  Serial.println(F("Attach SWITCH servo at pin " STR(16)));
 #endif
   lidServo.attach(PIN_LID_SERVO, LID_START_POSITION);
   switchServo.attach(PIN_SWITCH_SERVO, SWITCH_START_POSITION);
@@ -221,12 +221,62 @@ const void flipSwitchFast_RGB()
   switchServo.moveWithActionFast(SWITCH_END_POSITION, LightningMode);
   switchServo.moveWithActionFast(SWITCH_START_POSITION, LightningMode);
 }
-
+const void SwitchBackSlow_RGB()
+{
+  switchServo.moveWithActionSlow(SWITCH_START_POSITION, LightningMode);
+}
 //#####################################################################################
 //
 // Moves
 //
 //#####################################################################################
+
+uint32_t AngryDelay(int angry)
+{
+  uint8_t range = AngryMax;
+  int16_t valvue = int(angry);
+  int16_t poly[5] = {0, 0, 0, 0, 0};
+  int16_t myDelays[5] = {DELAY_XLONG, DELAY_LONG, DELAY_MIDDEL, DELAY_SHORT, DELAY_XSHORT};
+  uint8_t step = round(range / 5);
+
+  uint8_t i = 0;
+
+  for (i = 0; i < 5; i++)
+  {
+    poly[i] = round(i * step);
+  }
+  if (valvue < poly[0])
+  {
+#ifdef DEBUG_BOX
+    Serial.print("Delay @ ");
+    Serial.println(myDelays[0]);
+#endif
+    return myDelays[0];
+  }
+  for (i = 0; i < 4; i++)
+  {
+    if (valvue >= poly[i] && valvue < poly[i + 1])
+    {
+#ifdef DEBUG_BOX
+      Serial.print("Delay @ ");
+      Serial.println(myDelays[i]);
+#endif
+      return myDelays[i];
+    }
+  }
+  if (valvue >= poly[4])
+  {
+#ifdef DEBUG_BOX
+    Serial.print("Delay @ ");
+    Serial.println(myDelays[4]);
+#endif
+
+    return myDelays[4];
+  }
+
+  Serial.print("Delay 1sec ");
+  return 1000;
+}
 
 const void clapLid_RGB()
 {
@@ -244,7 +294,7 @@ const void runSlow_RGB()
 const void runWaitThenFast_RGB()
 {
 
-  RGB_wait(DELAY_XLONG);
+  RGB_wait(AngryDelay(AngryCnt));
   flipSwitchFast_RGB();
 }
 
@@ -271,17 +321,17 @@ const void runOpenCloseThenFast_RGB()
 const void runPeekThenFast_RGB()
 {
   switchServo.moveWithActionSlow(SWITCH_HALF_POSITION, LightningMode);
-  RGB_wait(DELAY_MIDDEL);
+  RGB_wait(AngryDelay(AngryCnt));
   switchServo.moveWithActionFast(SWITCH_START_POSITION, LightningMode);
   RGB_Off();
-  delay(DELAY_MIDDEL);
+  delay(AngryDelay(AngryCnt));
   flipSwitchFast_RGB();
 }
 
 const void runFastWithDelay_RGB()
 {
   openLidSlow_RGB();
-  RGB_wait(DELAY_LONG);
+  RGB_wait(AngryDelay(AngryCnt));
   flipSwitchFast_RGB();
   closeLidFast_RGB();
 }
@@ -396,6 +446,21 @@ EndeClappingSmileys:
 #
 ################################################################################################################*/
 
+void RGB_Mode_Change_Random()
+{
+  int x = random(0,10); // maxAnger - AngryRGBCnt   44-10   34  11   3.4
+  if (x > 10)
+  {
+    x = 10;
+    RGB_changeLightMode(x);
+  }
+  else
+  {
+    RGB_changeLightMode(x);
+  }
+}
+
+
 /*################################################################################################################
 #   RGB   Alarms
 ################################################################################################################*/
@@ -461,7 +526,16 @@ const void setAlarmColour(uint16_t colour, int min = 10, int max = 255)
       EasterEggStartTime = millis();
     }
     if (millis() > EasterEggStartTime + EasterEggWaitDuration)
+    {
+      RGB_Mode_Change_Random();
+      openLidSlow_RGB();
+      RGB_Mode_Change_Random();
+      SwitchBackSlow_RGB();
       SpaceTrash();
+      RGB_Mode_Change_Random();
+      RGB_wait(DELAY_MIDDEL);
+      clappingSmileys();
+    }
   }
   else
   {
@@ -484,6 +558,7 @@ const void setAlarmColour(uint16_t colour, int min = 10, int max = 255)
     pixels.setPixelColor(0, pixels.Color(r, g, b));
     pixels.show(); // Send the updated pixel colors to the hardware.
   }
+  yield();
 }
 const void setAlarmRange()
 {
@@ -517,6 +592,7 @@ const void setAlarmRange()
   if (valvue >= poly[9])
   {
   }
+  yield();
 }
 const void Range_Alarm(bool AlarmMode = false)
 {
@@ -541,6 +617,8 @@ const void Range_Alarm(bool AlarmMode = false)
 
   if (lightsActivated)
     RGB_Off();
+
+  yield();
 }
 
 const void runAngry_RGB()
@@ -553,7 +631,7 @@ const void runAngry_RGB()
   {
     goto EndeRunAngry;
   }
-  RGB_wait(DELAY_XSHORT);
+  RGB_wait(AngryDelay(AngryCnt));
   switchServo.moveWithActionFast(SWITCH_END_POSITION, LightningMode);
   switchServo.moveWithActionFast(SWITCH_HALF_POSITION, LightningMode);
   switchServo.moveWithActionFast(SWITCH_END_POSITION, LightningMode);
@@ -566,7 +644,7 @@ const void runAngry_RGB()
   }
   Range_Alarm(AngryCnt > 200);
   switchServo.moveWithActionXFast(SWITCH_HALF_POSITION, LightningMode);
-  RGB_wait(DELAY_XSHORT);
+  RGB_wait(AngryDelay(AngryCnt));
   switchServo.moveWithActionSlow(SWITCH_START_POSITION, LightningMode);
   while (digitalRead(PIN_SWITCH))
   {
@@ -656,22 +734,9 @@ const void ModeSelection()
   }
   if (lightsActivated)
   {
-    int x = round((AngryCnt - AngryRGBCnt) / ((AngryMax - AngryRGBCnt) / 9)); // maxAnger - AngryRGBCnt   44-10   34  11   3.4
-    if (x > 10)
-      x = 10;
-    if (x < 0)
-    {
-      now = millis();
-      if (now + 5000 >= lastChangeMode)
-      {
-        lastChangeMode = now;
-        x = random(0, 10);
-      }
-    }
-    Serial.print("\tLightMode;");
-    Serial.println(x);
-    RGB_changeLightMode(x);
+    RGB_Angry_select();
   }
+  Serial.println();
   if (isLidOpen || !monitorSensor)
     RGB_Off();
 }
@@ -680,33 +745,6 @@ const void ModeSelection()
 #   UselessBox          UselessBox          UselessBox          UselessBox          UselessBox          UselessBox
 #
 ################################################################################################################*/
-
-const void init_UselessBox()
-{
-  initSerial();
-  initDisplay();
-  initRGB();
-  RGBtest();
-  initServos();
-  initLed();
-  initSensor();
-  pinMode(PIN_SWITCH, INPUT);
-#ifdef DEBUG_BOX
-#ifdef ARDUINO_MEGA2560
-
-  String txt = "Application version:";
-  txt += APP_VERSION;
-  Serial.println(txt.c_str());
-  Serial.println("Setup completed.");
-
-#else
-  Serial.printf("Application version: %s\n", APP_VERSION);
-  Serial.println("Setup completed.");
-#endif
-#endif
-  clearDisplay();
-  RGB_Off();
-}
 
 const void run()
 {
@@ -767,6 +805,33 @@ const void run()
   }
 
   playCount++;
+}
+
+const void init_UselessBox()
+{
+  initSerial();
+  initDisplay();
+  initRGB();
+  RGBtest();
+  initServos();
+  initLed();
+  initSensor();
+  pinMode(PIN_SWITCH, INPUT);
+#ifdef DEBUG_BOX
+#ifdef ARDUINO_MEGA2560
+
+  String txt = "Application version:";
+  txt += APP_VERSION;
+  Serial.println(txt.c_str());
+  Serial.println("Setup completed.");
+
+#else
+  Serial.printf("Application version: %s\n", APP_VERSION);
+  Serial.println("Setup completed.");
+#endif
+#endif
+  clearDisplay();
+  RGB_Off();
 }
 
 const void UselessBox()
@@ -834,7 +899,7 @@ const void UselessBox()
           }
           else // not ActivateRainbow
           {
-           // RGB_Angry_select();
+            // RGB_Angry_select();
             LightningMode();
           }
         }
@@ -862,7 +927,7 @@ const void UselessBox()
           lasttimeAngry = now;
         }
       }
-    } 
+    }
     else // not in Range
     {
       if (isLidOpen)

@@ -1705,7 +1705,7 @@ void st_Draw(uint8_t fps)
         u8g2_DrawStr(st_u8g2, 75, u8g_height_minus_one - (st_u8g2->height - 6) / 2, st_itoa(st_highscore));
         // dog_SetHLine(st_to_diff_cnt, st_to_diff_cnt+10, (st_u8g2->height-6)/2-1);
         u8g2_DrawHLine(st_u8g2, st_to_diff_cnt, u8g_height_minus_one - (st_u8g2->height - 6) / 2 + 1, 11);
-        gameover = true;
+
         break;
     }
 }
@@ -1716,8 +1716,8 @@ void st_SetupInGame(void)
     st_player_points_delayed = 0;
     st_difficulty = 1;
     st_to_diff_cnt = 0;
-    if(gameover)
-    gameover = false;
+    if (gameover)
+        gameover = false;
     st_ClrObjs();
     st_NewPlayer();
     /* st_InitBrick1(); */
@@ -1729,6 +1729,7 @@ void st_SetupInGame(void)
 
 void st_Setup(u8g2_t *u8g)
 {
+
     st_u8g2 = u8g;
     u8g2_SetBitmapMode(u8g, 1);
     u8g_height_minus_one = u8g->height;
@@ -1832,8 +1833,17 @@ void st_Step(uint8_t player_pos, uint8_t is_auto_fire, uint8_t is_fire)
         break;
     case ST_STATE_IEND:
         st_to_diff_cnt--;
+
+        
+        if (st_to_diff_cnt == 1)
+        {
+            gameover = true;
+        }
+        
         if (st_to_diff_cnt == 0)
+        {
             st_state = ST_STATE_PREPARE;
+        }
         break;
     }
 }
@@ -1844,7 +1854,7 @@ uint8_t y = 128;
 bool pinstateStart = false;
 void SpaceTrash()
 {
-    gameover = false;
+
     bool pinstateStart = digitalRead(PIN_SWITCH);
     u8g2.setFont(u8g2_font_6x10_tr);
     u8g2.setFontDirection(0);
