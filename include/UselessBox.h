@@ -41,7 +41,7 @@ long Activate_RGBcnt = 9;
 long Activate_RGBcnt_duration = 6;
 
 unsigned long now, lasttimeSwitch, lastChangeMode = 0;
-unsigned long durationSwitch = 12000;
+unsigned long durationSwitch = 2000;
 
 long AngryCnt = 0;
 long AngryPerLidOpen = 20;
@@ -53,7 +53,7 @@ unsigned long lasttimeAngry = 0;
 unsigned long durationAngry = 75;
 
 unsigned long RainbowPrevious = 0;
-unsigned long RainbowInterval = 4000;
+unsigned long RainbowInterval = 7000;
 
 unsigned long lasttimeColourChange = 0;
 unsigned long durationChange = 5000;
@@ -599,7 +599,7 @@ void RGB_Angry_select()
     { //  Check for expired time
       lasttimeColourChange = now;
       x = random(0, 10);
-      Serial.print("RGB_Angry");
+      Serial.print("LightMode: ");
       Serial.println(x);
       RGB_changeLightMode(x);
     }
@@ -834,7 +834,7 @@ const void UselessBox()
           }
           else // not ActivateRainbow
           {
-            RGB_Angry_select();
+           // RGB_Angry_select();
             LightningMode();
           }
         }

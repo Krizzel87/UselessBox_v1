@@ -390,7 +390,7 @@ void RGB_NoDelay_Singel_Blink_Random()
     if (currentMillis - pixelPrevious >= pixelInterval)
     {                                  //  Check for expired time
         pixelPrevious = currentMillis; //  Run current frame
-        RGB_Random(250);            // Red
+        RGB_Random(100);            // Red
     }
 }
 
