@@ -22,7 +22,7 @@ const void initSerial()
 }
 
 int lastSwitchState = 0;
-long playCount = 9;
+long playCount = 0;
 
 bool isLidOpen = false;
 bool monitorSensor = false;
