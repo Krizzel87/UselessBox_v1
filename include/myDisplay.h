@@ -422,6 +422,14 @@ void initDisplay(void)
 
     u8g2.drawXBMP(0, 0, 128, 64, BootImg);
     u8g2.sendBuffer();
+    delay(1000);
+    u8g2.clearBuffer();
+    u8g2_prepare();
+    u8g2.drawStrX2(0, 0, "Fuer Ingo");
+    u8g2.drawStrX2(0, 20, "Matzollek");
+    u8g2.drawStrX2(0, 60, "By Kriz & Steen");
+    u8g2.sendBuffer();
+    delay(1000);
 }
 
 void Display(void)
@@ -1834,12 +1842,11 @@ void st_Step(uint8_t player_pos, uint8_t is_auto_fire, uint8_t is_fire)
     case ST_STATE_IEND:
         st_to_diff_cnt--;
 
-        
         if (st_to_diff_cnt == 1)
         {
             gameover = true;
         }
-        
+
         if (st_to_diff_cnt == 0)
         {
             st_state = ST_STATE_PREPARE;

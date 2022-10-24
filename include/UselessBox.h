@@ -798,11 +798,10 @@ const void run()
 const void init_UselessBox()
 {
   initSerial();
+  initLed();
+  initServos();
   initDisplay();
   initRGB();
-  RGBtest();
-  initServos();
-  initLed();
   initSensor();
   pinMode(PIN_SWITCH, INPUT);
 #ifdef DEBUG_BOX
