@@ -417,19 +417,17 @@ void draw(void)
 void initDisplay(void)
 {
     u8g2.begin();
-
     u8g2.clearBuffer();
-
     u8g2.drawXBMP(0, 0, 128, 64, BootImg);
     u8g2.sendBuffer();
-    delay(1000);
+    delay(1500);
     u8g2.clearBuffer();
     u8g2_prepare();
     u8g2.drawStrX2(0, 0, "Fuer Ingo");
     u8g2.drawStrX2(0, 20, "Matzollek");
     u8g2.drawStr(0, 54, "By Kriz & Steen");
     u8g2.sendBuffer();
-    delay(1000);
+    delay(1500);
 }
 
 void Display(void)
@@ -1888,6 +1886,46 @@ void SpaceTrash()
 
     } while (!(pinstateStart != digitalRead(PIN_SWITCH)) && !gameover);
 }
+bool showAngrybar = false;
+void drawAngryBar(int inVal = 255, bool small = true)
+{
+
+    if (showAngrybar)
+    {
+        if (inVal >= 2 && inVal < 255)
+        {
+            if (small)
+            {
+                u8g2.setDrawColor(0);
+                u8g2.drawBox(0, 63 - 5, 128, 5);
+                u8g2.setDrawColor(1);
+                u8g2.drawFrame(0, 63 - 5, 128, 5);
+                u8g2.drawBox(2, 63 - 5 + 2, inVal / 2, 5 - 2 - 2);
+            }
+            else
+            {
+                u8g2.setDrawColor(0);
+                u8g2.drawBox(0, 63 - 12, 128, 12);
+                u8g2.setDrawColor(1);
+                u8g2.drawFrame(0, 63 - 12, 128, 12);
+                u8g2.drawStr(inVal / 2 + 2 + 2, 53, "Angry Level"); // 6 x 10 Font
+                u8g2.drawBox(2, 63 - 12 + 2, inVal / 2, 12 - 2 - 2);
+            }
+        }
+        else
+        {
+            showAngrybar = false;
+        }
+    }
+    else // !showAngrybar
+    {
+        if (inVal >= 128)
+        {
+            showAngrybar = true;
+        }
+    }
+    u8g2.sendBuffer();
+}
 
 void drawSmiley(int cnt_logo = 0)
 {
@@ -1914,8 +1952,8 @@ void drawSmiley(int cnt_logo = 0)
         break;
     }
     u8g2.sendBuffer();
-    cnt_logo++;
 }
+
 void drawLogo(int cnt_logo = 0)
 {
     u8g2.clearBuffer();
@@ -1946,8 +1984,8 @@ void drawLogo(int cnt_logo = 0)
         break;
     }
     u8g2.sendBuffer();
-    cnt_logo++;
 }
+
 void clearDisplay()
 {
     u8g2.clearBuffer();

@@ -15,6 +15,10 @@ Tested with ESP12F
 - RangeColorAlarm
 - clapping Smileys
 - Angrymode for Color selection
+- Angrymode for DelayDuration selection
+- Harmonie for Angrymode decreasing
+
+# Added Easteregg
 
 ### Display SSD1306 
 Implemented u8g2 Lib
@@ -34,7 +38,7 @@ ADAFRUIT NEOPIXELS WS2812B
 - rainbow
 - rainbowTheater
 - BlinkRed
-- RangeColour 2 Modes
+- RangeColour 2 Modes blue to red, blue to green
 
 ### Proximity / Gesten Sensor APDS9986
 Implemented sparkfun/SparkFun APDS9960 RGB and Gesture Sensor

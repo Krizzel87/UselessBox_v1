@@ -43,23 +43,25 @@ long Activate_RGBcnt_duration = 6;
 unsigned long now, lasttimeSwitch, lastChangeMode = 0;
 unsigned long durationSwitch = 2000;
 
+// 13,42 AngryCnt werden pro sek abgebaut bei durationAngry = 75;
 long AngryCnt = 0;
-long AngryPerLidOpen = 20;
-long AngryPerSwitch = 50;
-long AngryMax = 255;
-long AngryOledCnt = 100;
-long AngryRGBCnt = 150;
-unsigned long lasttimeAngry = 0;
-unsigned long durationAngry = 75;
 
+long AngryMax = 255;
+long AngryOledCnt = 90;
+long AngryRGBCnt = 140;
+unsigned long lasttimeAngry = 0;
+unsigned long durationAngry = 75; // 255 *75 19.125ms 19sec um alles abzubauen
+unsigned long AngryPerSec = 1000 / durationAngry;
+unsigned long AngryPerLidOpen = (AngryPerSec) ;
+unsigned long AngryPerSwitch = (2 * AngryPerSec) ;
 unsigned long RainbowPrevious = 0;
-unsigned long RainbowInterval = 7000;
+unsigned long RainbowInterval = 5500;
 
 unsigned long lasttimeColourChange = 0;
 unsigned long durationChange = 2500;
 
 unsigned long HamoniePrevious = 0;
-unsigned long HamonieInterval = 10;
+unsigned long HamonieInterval = 50;
 
 unsigned long int EasterEggStartTime;
 unsigned long int EasterEggWaitDuration = 1000;
@@ -191,7 +193,7 @@ const void RGB_wait(unsigned long waittime)
 
 void RGB_Mode_Change_Random()
 {
-  int x = random(0,10); // maxAnger - AngryRGBCnt   44-10   34  11   3.4
+  int x = random(0, 10); // maxAnger - AngryRGBCnt   44-10   34  11   3.4
   if (x > 10)
   {
     x = 10;
@@ -211,10 +213,9 @@ int RangeColor()
   return val;
 }
 
-
 /*################################################################################################################
 #
-#  Servo      Servo      Servo      Servo      Servo      Servo      Servo      Servo      Servo      Servo      
+#  Servo      Servo      Servo      Servo      Servo      Servo      Servo      Servo      Servo      Servo
 #
 ################################################################################################################*/
 
@@ -390,7 +391,6 @@ EndeRunClap:
   closeLidFast_RGB();
 }
 
-
 /*################################################################################################################
 #   Servo Multi Actions
 ################################################################################################################*/
@@ -487,7 +487,6 @@ const void setAlarmRange()
   }
   yield();
 }
-
 
 const uint8_t c[10][3] = {{0, 0, 128}, {0, 0, 255}, {0, 64, 192}, {0, 128, 128}, {0, 192, 64}, {0, 255, 0}, {64, 192, 0}, {128, 128, 0}, {192, 64, 0}, {255, 0, 0}};
 const void setAlarmColour(uint16_t colour, int min = 10, int max = 255)
@@ -677,7 +676,7 @@ const void Range_Alarm(bool AlarmMode = false)
       else
         valvue = sensor.getProximity();
     }
-    delay(10);
+    delay(1);
   };
 
   if (lightsActivated)
@@ -690,12 +689,17 @@ const void Range_Alarm(bool AlarmMode = false)
 
 const void runAngry_RGB()
 {
-  switchServo.moveWithActionSlow(SWITCH_HALF_POSITION, LightningMode);
-  RGB_wait(AngryDelay(AngryCnt));
+  switchServo.moveWithActionSlow(SWITCH_HALF_POSITION, LightningMode);  
+  if (AngryCnt < 96)
+  {
+    RGB_wait(AngryDelay(AngryCnt));  
+  }
+
   switchServo.moveWithActionSlow(SWITCH_END_POSITION, LightningMode);
   switchServo.moveWithActionSlow(SWITCH_HALF_POSITION, LightningMode);
   if (AngryCnt < 96)
   {
+  switchServo.moveWithActionSlow(SWITCH_START_POSITION, LightningMode);
     goto EndeRunAngry;
   }
   RGB_wait(AngryDelay(AngryCnt));
@@ -716,8 +720,9 @@ const void runAngry_RGB()
   while (digitalRead(PIN_SWITCH))
   {
     LightningMode();
+    yield();
   }
-  switchServo.moveWithActionFast(SWITCH_END_POSITION, LightningMode);
+  switchServo.moveWithActionXFast(SWITCH_END_POSITION, LightningMode);
   switchServo.moveWithActionXFast(SWITCH_HALF_POSITION, LightningMode);
   switchServo.moveWithActionXFast(SWITCH_END_POSITION, LightningMode);
   switchServo.moveWithActionXFast(SWITCH_HALF_POSITION, LightningMode);
@@ -725,7 +730,7 @@ const void runAngry_RGB()
   switchServo.moveWithActionXFast(SWITCH_HALF_POSITION, LightningMode);
   switchServo.moveWithActionXFast(SWITCH_END_POSITION, LightningMode);
   switchServo.moveWithActionSlow(SWITCH_START_POSITION, LightningMode);
-  EndeRunAngry:;
+EndeRunAngry:;
 }
 
 /*################################################################################################################
@@ -833,7 +838,7 @@ const void UselessBox()
     lasttimeAngry = now;
   }
 
-// This is were the magic Fun will start
+  // This is were the magic Fun will start
   if (isSwitchTurnedOn)
   {
 #ifdef DEBUG_BOX
@@ -880,9 +885,11 @@ const void UselessBox()
               AngryCnt -= 10;
               if (AngryCnt < 1)
                 AngryCnt = 1;
-
-              if (OledActivated)
-                drawSmiley((AngryCnt - AngryRGBCnt) / ((AngryMax - AngryRGBCnt) / 4));
+            }
+            if (OledActivated)
+            {
+              drawSmiley((AngryCnt - AngryRGBCnt) / ((AngryMax - AngryRGBCnt) / 4));
+              drawAngryBar(AngryCnt, true);
             }
           }
           else // not ActivateRainbow
@@ -905,9 +912,13 @@ const void UselessBox()
 #endif
           AngryCnt += AngryPerLidOpen;
           if (OledActivated && AngryCnt <= AngryRGBCnt)
+          {
             drawLogo(random(0, 6));
+          }
           if (OledActivated && AngryCnt > AngryRGBCnt)
+          {
             drawSmiley((AngryCnt - AngryRGBCnt) / ((AngryMax - AngryRGBCnt) / 4));
+          }
           changeTypeLid();
           openLidFast_RGB();
           RainbowPrevious = millis();
@@ -939,7 +950,7 @@ const void UselessBox()
         clearDisplay();
         lasttimeAngry = now;
         ModeSelection();
-        delay(10);
+        delay(1);
       }
     }
   }
@@ -972,7 +983,7 @@ const void UselessBox()
       RGB_changeLightMode(0);
   }
 
-  delay(10);
+  delay(1);
 }
 
 #endif

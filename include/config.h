@@ -1,7 +1,7 @@
 #ifndef config_H
 #define config_H
 #include <Arduino.h>
-const char *APP_VERSION = "1.4.1";
+const char *APP_VERSION = "1.5.3";
 
 /*################################################################################################################################
 #
