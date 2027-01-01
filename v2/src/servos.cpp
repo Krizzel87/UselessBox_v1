@@ -3,7 +3,7 @@
 #include "geraet.h"
 
 // Ein Servo bekommt 50 Impulse pro Sekunde (alle 20 ms).
-// Die Impulsbreite bestimmt den Winkel: ca. 0,5 ms = 0 Grad, 2,4 ms = 180 Grad.
+// Die Impulsbreite bestimmt den Winkel: ca. 0,54 ms = 0 Grad, 2,4 ms = 180 Grad.
 // Der ESP32 erzeugt das mit seiner PWM-Einheit (LEDC), ganz ohne Rechenzeit.
 namespace {
 constexpr int FREQUENZ = 50;

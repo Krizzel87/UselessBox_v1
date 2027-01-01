@@ -57,7 +57,7 @@ auto an
 
 ## Befehle
 
-`hilfe` zeigt alle. Die wichtigsten: `status`, `kurve 0..13`, `led R G B`, `ton 440`, `brumm`, `touch eichen`, `touch schwelle 15 8`, `naehe schwelle 60`.
+`hilfe` zeigt alle. Die wichtigsten: `status`, `kurve 0..13`, `led R G B`, `ton 440`, `brumm`, `touch eichen`, `touch schwelle 15 8`, `naehe schwelle 160`.
 
 **Log:** `log sensor 4`, `log alle 2`, `log zeigen`. Stufen 0 (aus) bis 5 (alles), Bereiche: servo, sensor, regie, funk, ton, akku, system.
 

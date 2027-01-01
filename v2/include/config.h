@@ -46,7 +46,7 @@ constexpr int TRUHE_AUF = 90;
 
 constexpr int TOUCH_AN_PROZENT = 15;  // so viel ueber dem Ruhewert = beruehrt
 constexpr int TOUCH_AUS_PROZENT = 8;  // darunter = wieder losgelassen
-constexpr int NAEHE_SCHWELLE = 60;    // 0..255, groesser = naeher
+constexpr int NAEHE_SCHWELLE = 160;   // wie v1 (SENSOR_TRIGGER_THRESHOLD), 0..255, groesser = naeher
 }  // namespace vorgabe
 
 // ---------------------------------------------------------------- Schwellwerte
@@ -78,7 +78,8 @@ constexpr uint32_t VIBRATION_MAX = 2000;
 
 // --------------------------------------------------------------- Servo und Ton
 namespace servo {
-constexpr float PULS_0_GRAD_US = 500.0f;
+// Wie in v1 (ServoEasing), damit dieselben Winkel dieselbe Stellung ergeben.
+constexpr float PULS_0_GRAD_US = 544.0f;
 constexpr float PULS_180_GRAD_US = 2400.0f;
 }  // namespace servo
 
