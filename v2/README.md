@@ -1,10 +1,51 @@
-# UselessBox v2, Etappe 1: der Körper
+# UselessBox v2
 
-Die Box legt den Schalter zurück, liest ihre Sensoren, schreibt ein Debug-Log und nimmt Befehle am PC an. Stimmungen, Szenen und Funk kommen in späteren Etappen.
+Keine Box mit vielen Funktionen, sondern **ein kleines Wesen, das in einer Kiste wohnt**. Es hat Launen, ein Gedächtnis und Freunde. Du legst den Schalter um, die Box legt ihn zurück, und wie sie das tut, hängt davon ab, was du vorher mit ihr gemacht hast.
 
-**Stand:** kompiliert für den ESP32-S3, Kernlogik am PC getestet, **noch nicht auf Hardware ausprobiert.**
+Der vollständige Plan mit allen Tabellen steht in [MASTERPLAN.md](MASTERPLAN.md).
 
-## Anschließen
+## Stand
+
+**Etappe 1 (der Körper) ist programmiert:** Die Box legt den Schalter zurück, liest ihre Sensoren, steuert Servos, Licht, Ton, Vibration und Display, schreibt ein Debug-Log, ruht und lässt sich per WLAN aktualisieren. Die Firmware kompiliert, die Kernlogik ist am PC getestet, **auf echter Hardware ist noch nichts ausprobiert.**
+
+Alles unter „Was die Box einmal kann“ ist **geplant und noch nicht programmiert**.
+
+## Fünf Regeln
+
+1. **Der Schalter gewinnt immer.**
+2. **Die Pause macht den Witz:** zögern, anschauen, dann zuschlagen.
+3. **Erst Körper, dann Ton, dann Display:** auch stumm muss es komisch sein.
+4. **Selten bleibt selten:** nie vorhersehbar.
+5. **Nichts blockiert:** Jedes Warten hat ein Ende.
+
+## Was die Box einmal kann
+
+| Bereich | Inhalt |
+|---|---|
+| Modi | Ärger, Verliebt, Party, Freude, Traurig, Angst, je 7 Stufen |
+| Gefühle | kurze Zwischentöne wie Neugier, Stolz, Trotz oder Eifersucht |
+| Themes | Handwerker, Katze, Roboter, Pirat, Zauberer, Stickman, Retro-Angler, Feuerwehr, Dieb |
+| Minispiele | Timing, Abstand, Nachmachen; Start durch dreimal Umlegen auf dem Höhepunkt |
+| Geheimnisse | Truhe und SpaceTrash |
+| Freunde | Boxen finden sich per ESP-NOW und spielen miteinander |
+| Szenen | Abläufe als Dateien, mit Verzweigungen, ohne neuen Code |
+| Netzwerk | MQTT für Wetter, RSS, YouTube-Zahlen und Stream-Ereignisse |
+
+## Etappen
+
+| Etappe | Inhalt | Fertig, wenn | Stand |
+|---|---|---|---|
+| 1 Körper | Treiber, Testprogramm, Armsperre, Log, Stromschalter, Dösen | 100 Schaltvorgänge ohne Neustart, Touch und Abstand zuverlässig | programmiert, Hardwaretest offen |
+| 2 Seele | Szenendateien, Ärger und Verliebt, Beziehung, Menü | eine halbe Stunde spielen ohne Eintönigkeit | offen |
+| 3 Handwerker | Gesichter, Sprüche, erstes Spiel | jemand Fremdes lacht | offen |
+| 4 Geheimnisse | Truhe, SpaceTrash, Freude, Traurig, Angst | wird gefunden, aber nicht sofort | offen |
+| 5 Freunde | zwei, dann fünf Boxen, Party, Tiefschlaf | Begegnung und Abschied klappen | offen |
+| 6 Themes | acht weitere Themes | neues Theme ohne Codeänderung | offen |
+| 7 Netzwerk | MQTT und Anzeigen | Box läuft auch ohne Netz | offen |
+
+## Etappe 1 aufbauen
+
+### Anschließen
 
 Alle GND-Leitungen (Board, Servo-Netzteil, Module) verbinden. Nicht alles muss dran sein, fehlende I2C-Module meldet das Log.
 
@@ -21,7 +62,7 @@ Alle GND-Leitungen (Board, Servo-Netzteil, Module) verbinden. Nicht alles muss d
 | Vibrationsmotor | GPIO 11 → 1 kΩ → Basis eines NPN-Transistors | Freilaufdiode über den Motor, 10 kΩ von Basis nach GND. **Nie direkt an den Pin.** |
 | Akkumessung | Akku+ → 100 kΩ → GPIO 2 → 100 kΩ → GND | nur für eine Li-Ion-Zelle (max. 4,2 V). Ohne Teiler zeigt der Wert Unsinn. |
 
-### Servo-Stromschalter (High-Side)
+#### Servo-Stromschalter (High-Side)
 
 - P-Kanal-MOSFET (Logic-Level, mind. 3 A): **Source** an +5 V, **Drain** an die Plusleitung der Servos.
 - **Gate** über 10 kΩ an +5 V (dadurch standardmäßig aus) und an den Kollektor des NPN.
@@ -32,7 +73,7 @@ Ohne MOSFET zum Ausprobieren: Servos direkt an 5 V, GPIO 12 bleibt frei.
 
 **Alle Pins, Schwellwerte und Zeiten stehen in `include/config.h`.** Für Werte, die du auch in der Box ändern kannst (`eich`, `schwelle`, `kurve`), gewinnt die zuletzt geänderte Angabe. `vorgaben` verwirft alles Gespeicherte.
 
-## Erster Start
+### Erster Start
 
 1. VS Code mit der Erweiterung **pioarduino** installieren, diesen Ordner öffnen.
 2. Board am USB-Anschluss **„UART"** anstecken.
@@ -41,7 +82,7 @@ Ohne MOSFET zum Ausprobieren: Servos direkt an 5 V, GPIO 12 bleibt frei.
 
 **Zuerst ohne montierte Servohebel testen.** Die Startwinkel stammen aus v1 und müssen zu deiner Mechanik passen.
 
-## Servos einstellen
+### Servos einstellen
 
 ```
 auto aus
@@ -55,7 +96,7 @@ eich deckel zu 100
 auto an
 ```
 
-## Befehle
+### Befehle
 
 `hilfe` zeigt alle. Die wichtigsten: `status`, `kurve 0..13`, `led R G B`, `ton 440`, `brumm`, `touch eichen`, `touch schwelle 15 8`, `naehe schwelle 160`.
 
@@ -65,7 +106,7 @@ auto an
 
 **Update per WLAN:** `wlan name X`, `wlan pass X`, `otapass X` (mind. 8 Zeichen), `wartung an`. IP aus dem Log in `platformio.ini` eintragen, Umgebungsvariable `UBOX_OTAPASS` setzen, `pio run -e box_ota -t upload`.
 
-## Code lesen, in dieser Reihenfolge
+### Code lesen, in dieser Reihenfolge
 
 | Datei | Was du lernst |
 |---|---|
@@ -80,7 +121,7 @@ auto an
 
 Tests am PC: `pio test -e pc`.
 
-## Übung: eine neue Bewegung
+### Übung: eine neue Bewegung
 
 In `src/konsole.cpp`, Funktion `befehl`, vor dem letzten `else` einfügen:
 
@@ -91,7 +132,7 @@ In `src/konsole.cpp`, Funktion `befehl`, vor dem letzten `else` einfügen:
 
 Hochladen, `auto aus`, `linsen`. Dann Höhe, Dauer und Kurve ändern. Frage zum Knobeln: Warum fährt `arm 50` nicht, wenn der Deckel zu ist? (Antwort in `mechanik.cpp`.)
 
-## Prüfpunkt vor Etappe 2
+### Prüfpunkt vor Etappe 2
 
 - [ ] 100-mal schalten ohne Neustart (`status` zeigt „Erfolge" und Laufzeit)
 - [ ] Touch und Näherung reagieren zuverlässig

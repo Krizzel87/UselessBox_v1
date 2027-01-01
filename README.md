@@ -1,3 +1,5 @@
+> **Neu:** UselessBox v2 entsteht im Ordner [v2/](v2/README.md), Plan: [MASTERPLAN.md](v2/MASTERPLAN.md). Darunter folgt die Beschreibung von v1.
+
 # UselessBox_OneHDFun
 ![image](https://github.com/Krizzel87/UselessBox_v1/blob/master/media/UselessBox.png)
 
