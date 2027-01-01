@@ -1,6 +1,7 @@
 // Tests der Kernlogik. Laufen am PC, ganz ohne Box:  pio test -e pc
 #include <unity.h>
 
+#include "abgleich.h"
 #include "entprellen.h"
 #include "kurven.h"
 #include "log.h"
@@ -128,6 +129,15 @@ void test_ruhe_dimmt_und_doest_nur_auf_akku() {
   TEST_ASSERT_EQUAL(Ruhe::GEDIMMT, r.stufe(601000, true));  // am Netzteil
 }
 
+void test_zuletzt_geaenderte_angabe_gewinnt() {
+  int werte[2] = {100, 160};           // aus config.h, der zweite Wert ist neu
+  const int gespeichert[2] = {95, 70};  // in der Box eingestellt
+  const int basis[2] = {100, 60};       // config.h beim Speichern
+  TEST_ASSERT_TRUE(abgleichen(werte, gespeichert, basis, 2));
+  TEST_ASSERT_EQUAL_INT(95, werte[0]);   // Einmessung bleibt
+  TEST_ASSERT_EQUAL_INT(160, werte[1]);  // Datei gewinnt
+}
+
 int main() {
   UNITY_BEGIN();
   RUN_TEST(test_kurven_beginnen_bei_0_und_enden_bei_1);
@@ -140,5 +150,6 @@ int main() {
   RUN_TEST(test_log_stufen_und_ringpuffer);
   RUN_TEST(test_touch_hat_zwei_schwellen);
   RUN_TEST(test_ruhe_dimmt_und_doest_nur_auf_akku);
+  RUN_TEST(test_zuletzt_geaenderte_angabe_gewinnt);
   return UNITY_END();
 }

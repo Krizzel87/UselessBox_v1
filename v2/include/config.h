@@ -2,9 +2,10 @@
 // DIE Einstelldatei der Box: Pinbelegung, Schwellwerte, Zeiten.
 // Nach einer Aenderung neu kompilieren und hochladen.
 //
-// Achtung: Werte unter "vorgabe" sind Startwerte. Was du in der Box mit "eich",
-// "kurve", "touch schwelle" oder "naehe schwelle" speicherst, hat Vorrang.
-// Der Befehl "vorgaben" verwirft das Gespeicherte und nimmt wieder diese Datei.
+// Werte unter "vorgabe" lassen sich auch in der Box aendern ("eich", "kurve",
+// "touch schwelle", "naehe schwelle"). Die zuletzt geaenderte Angabe gewinnt:
+// Aenderst du hier einen Wert, gilt nach dem Hochladen diese Datei.
+// Der Befehl "vorgaben" verwirft alles Gespeicherte.
 
 #include <stdint.h>
 

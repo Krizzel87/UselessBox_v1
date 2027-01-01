@@ -6,6 +6,7 @@
 #include <Preferences.h>
 #include <esp_system.h>
 
+#include "abgleich.h"
 #include "ausgabe.h"
 #include "geraet.h"
 #include "konsole.h"
@@ -23,24 +24,41 @@ RTC_NOINIT_ATTR logbuch::Speicher logSpeicher;
 
 static uint32_t uhr() { return millis(); }
 
-void einstellungenLaden() {
-  Preferences p;
-  p.begin("box", true);
-  if (p.getBytesLength("einst") == sizeof(einst)) p.getBytes("einst", &einst, sizeof(einst));
-  p.end();
-}
+// Einstellungen besteht nur aus int-Werten, so lassen sie sich einzeln vergleichen.
+constexpr size_t ANZAHL_WERTE = sizeof(Einstellungen) / sizeof(int);
 
 void einstellungenSpeichern() {
+  Einstellungen basis;  // die Werte, die gerade in config.h stehen
   Preferences p;
   p.begin("box", false);
   p.putBytes("einst", &einst, sizeof(einst));
+  p.putBytes("basis", &basis, sizeof(basis));
   p.end();
+}
+
+void einstellungenLaden() {
+  Einstellungen gespeichert, basis;
+  Preferences p;
+  p.begin("box", true);
+  bool da = p.getBytesLength("einst") == sizeof(einst) && p.getBytesLength("basis") == sizeof(einst);
+  if (da) {
+    p.getBytes("einst", &gespeichert, sizeof(gespeichert));
+    p.getBytes("basis", &basis, sizeof(basis));
+  }
+  p.end();
+  if (!da) return;
+  if (abgleichen(reinterpret_cast<int*>(&einst), reinterpret_cast<int*>(&gespeichert),
+                 reinterpret_cast<int*>(&basis), ANZAHL_WERTE)) {
+    LOGW(SYSTEM, "config.h wurde geaendert, die neuen Werte gelten");
+    einstellungenSpeichern();
+  }
 }
 
 void einstellungenVerwerfen() {
   Preferences p;
   p.begin("box", false);
   p.remove("einst");
+  p.remove("basis");
   p.end();
   einst = Einstellungen();
   fahrt.kurve = einst.kurve;

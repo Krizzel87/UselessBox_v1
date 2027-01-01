@@ -30,7 +30,7 @@ Alle GND-Leitungen (Board, Servo-Netzteil, Module) verbinden. Nicht alles muss d
 
 Ohne MOSFET zum Ausprobieren: Servos direkt an 5 V, GPIO 12 bleibt frei.
 
-**Alle Pins, Schwellwerte und Zeiten stehen in `include/config.h`.** In der Box mit `eich` oder `schwelle` gespeicherte Werte haben Vorrang, `vorgaben` verwirft sie.
+**Alle Pins, Schwellwerte und Zeiten stehen in `include/config.h`.** Für Werte, die du auch in der Box ändern kannst (`eich`, `schwelle`, `kurve`), gewinnt die zuletzt geänderte Angabe. `vorgaben` verwirft alles Gespeicherte.
 
 ## Erster Start
 
