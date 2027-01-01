@@ -1,0 +1,7 @@
+{"schritte":[
+  {"licht":"gruen"},
+  {"ton":330,"ms":250},
+  {"warten":250},
+  {"deckel":100,"ms":600,"kurve":"cubic"},
+  {"druecken":700,"kurve":"cubic_out"}
+]}

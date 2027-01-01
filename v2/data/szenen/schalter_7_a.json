@@ -1,0 +1,9 @@
+{"schritte":[
+  {"licht":"aus"},
+  {"warten":2500},
+  {"licht":"rot"},
+  {"deckel":100,"ms":120,"kurve":"linear"},
+  {"druecken":250,"kurve":"linear"},
+  {"deckel":0,"ms":100,"kurve":"linear"},
+  {"wiederhole":3,"schritte":[{"licht":"aus"},{"warten":150},{"licht":"rot"},{"warten":150}]}
+]}

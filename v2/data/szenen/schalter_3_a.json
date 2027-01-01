@@ -1,0 +1,6 @@
+{"schritte":[
+  {"licht":"gelb"},
+  {"deckel":100,"ms":400,"kurve":"quadratic_in"},
+  {"druecken":500,"kurve":"cubic_in"},
+  {"deckel":0,"ms":120}
+]}

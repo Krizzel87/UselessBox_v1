@@ -1,0 +1,6 @@
+{"schritte":[
+  {"licht":"gruen"},
+  {"deckel":40,"ms":500,"kurve":"cubic"},
+  {"warte_auf":"weg","max_ms":3000},
+  {"deckel":0,"ms":200}
+]}

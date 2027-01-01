@@ -6,6 +6,7 @@
 #include "geraet.h"
 #include "schlaf.h"
 #include "sensoren.h"
+#include "verhalten.h"
 #include "wartung.h"
 
 namespace {
@@ -33,7 +34,9 @@ void hilfe() {
   Serial.println(F(
       "\n--- Befehle ---\n"
       "status                     alle Werte\n"
-      "auto an|aus                Schalter loest die Fahrt aus\n"
+      "auto an|aus                Box reagiert selbst\n"
+      "wut 0..7                   Stufe setzen\n"
+      "szene schalter|touch|naehe 1..7   Szene abspielen\n"
       "deckel|arm|truhe P [ms]    fahren, P = 0..100 %\n"
       "kurve N                    Bewegungskurve 0..13\n"
       "eich deckel|arm|truhe zu|auf WINKEL\n"
@@ -53,9 +56,9 @@ void hilfe() {
 
 void status() {
   Serial.printf("Schalter %s | Schritt %s | Erfolge %lu | Aufgaben %lu | auto %s\n",
-                sensor.schalterAn ? "an" : "aus", Schalterfahrt::name(fahrt.zustand()),
-                static_cast<unsigned long>(fahrt.erfolge()),
-                static_cast<unsigned long>(fahrt.aufgaben()), automatik ? "an" : "aus");
+                sensor.schalterAn ? "an" : "aus", Regie::name(regie.zustand()),
+                static_cast<unsigned long>(regie.erfolge()),
+                static_cast<unsigned long>(regie.aufgaben()), automatik ? "an" : "aus");
   Serial.printf("Deckel %.0f%% | Arm %.0f%% | Truhe %.0f%% | Kurve %d %s\n",
                 mechanik.position(DECKEL), mechanik.position(ARM), mechanik.position(TRUHE),
                 einst.kurve, kurven::name(einst.kurve));
@@ -66,6 +69,7 @@ void status() {
                 static_cast<unsigned long>(sensor.touchRuhe), sensor.naehe,
                 sensor.naeheDa ? "" : " (fehlt)", sensor.gyroDa ? "da" : "fehlt",
                 displayVorhanden() ? "da" : "fehlt", sensor.akkuVolt, sensor.amNetz ? "(Netzteil)" : "");
+  Serial.printf("Wut %d\n", verhaltenWut());
   Serial.printf("Laufzeit %lu s | freier Speicher %u Byte\n", millis() / 1000UL,
                 static_cast<unsigned>(ESP.getFreeHeap()));
 }
@@ -104,9 +108,17 @@ void befehl(String z) {
     else if (!mechanik.fahre(static_cast<Teil>(teil), atof(b), n >= 3 ? constrain(atoi(c), 0, 10000) : 600,
                              einst.kurve, millis()))
       LOGW(SERVO, "Armsperre: Arm nur bei offenem Deckel, Deckel zu nur mit Arm daheim");
+  } else if (w == "wut" && n == 2) {
+    verhaltenSetzeWut(atoi(b));
+    LOGI(REGIE, "Wut %d", verhaltenWut());
+  } else if (w == "szene" && n == 3) {
+    int a = 0;
+    while (a < ANZAHL_AUSLOESER && strcmp(b, ausloeserName(static_cast<Ausloeser>(a))) != 0) a++;
+    if (a == ANZAHL_AUSLOESER) Serial.println("schalter, touch oder naehe");
+    else if (!verhaltenTeste(static_cast<Ausloeser>(a), atoi(c))) Serial.println("Es laeuft noch etwas");
   } else if (w == "kurve" && n == 2) {
     einst.kurve = constrain(atoi(b), 0, kurven::ANZAHL - 1);
-    fahrt.kurve = einst.kurve;
+    regie.kurve = einst.kurve;
     einstellungenSpeichern();
     LOGI(SERVO, "Kurve %d: %s", einst.kurve, kurven::name(einst.kurve));
   } else if (w == "eich" && n == 4 && teilVon(b) >= 0 && (strcmp(c, "zu") == 0 || strcmp(c, "auf") == 0)) {

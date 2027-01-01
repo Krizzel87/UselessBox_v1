@@ -1,0 +1,9 @@
+{"schritte":[
+  {"licht":"rot"},
+  {"ton":900,"ms":150},
+  {"deckel":100,"ms":120},
+  {"druecken":200},
+  {"wiederhole":3,"schritte":[{"arm":30,"ms":120},{"licht":"aus"},{"arm":100,"ms":120},{"licht":"rot"}]},
+  {"arm":0,"ms":150},
+  {"wiederhole":3,"schritte":[{"deckel":60,"ms":90},{"deckel":100,"ms":90}]}
+]}

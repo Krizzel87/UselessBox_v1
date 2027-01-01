@@ -87,3 +87,22 @@ constexpr float PULS_180_GRAD_US = 2400.0f;
 namespace klang {
 constexpr int LAUTSTAERKE = 3000;  // 0..32767
 }  // namespace klang
+
+// ------------------------------------------------------------ Wut (Etappe 2)
+namespace wut {
+constexpr int STUFEN = 7;
+constexpr uint32_t ABKLINGEN = 20000;  // ohne Ausloeser alle 20 s eine Stufe weniger
+constexpr int SICHER_BIS = 4;          // bis hier steigt jedes Schalten eine Stufe
+constexpr int CHANCE_5 = 70;           // Prozent: hoehere Stufen sind seltener
+constexpr int CHANCE_6 = 50;
+constexpr int CHANCE_7 = 35;
+constexpr int UEBERSPRINGEN = 8;       // Prozent: explodiert ohne Vorwarnung
+}  // namespace wut
+
+// --------------------------------------------------------------------- Szenen
+namespace szene {
+constexpr int MAX_SCHRITTE = 64;
+constexpr uint32_t MAX_WARTEN = 15000;   // jedes Warten hat ein Ende
+constexpr uint32_t MAX_DAUER = 30000;    // so lang darf eine ganze Szene sein
+constexpr uint32_t ERSCHRECK_PAUSE = 4000;  // Abstand zwischen zwei Naeherungs-Szenen
+}  // namespace szene

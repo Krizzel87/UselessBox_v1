@@ -58,7 +58,7 @@ void zeichne() {
   oled.clearBuffer();
   oled.setFont(u8g2_font_6x10_tr);
   snprintf(t, sizeof(t), "Schalter %s  Z:%lu", sensor.schalterAn ? "AN " : "aus",
-           static_cast<unsigned long>(fahrt.erfolge()));
+           static_cast<unsigned long>(regie.erfolge()));
   oled.drawStr(0, 10, t);
   snprintf(t, sizeof(t), "Touch %lu %s", static_cast<unsigned long>(sensor.touchRoh),
            sensor.beruehrt ? "*" : "");
@@ -67,7 +67,7 @@ void zeichne() {
   oled.drawStr(0, 34, t);
   snprintf(t, sizeof(t), "Akku %.2f V", sensor.akkuVolt);
   oled.drawStr(0, 46, t);
-  oled.drawStr(0, 62, Schalterfahrt::name(fahrt.zustand()));
+  oled.drawStr(0, 62, Regie::name(regie.zustand()));
   oled.sendBuffer();
 }
 }  // namespace

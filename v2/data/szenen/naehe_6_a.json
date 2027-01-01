@@ -1,0 +1,5 @@
+{"schritte":[
+  {"licht":"rot"},
+  {"ton":700,"ms":120},
+  {"wiederhole":3,"schritte":[{"deckel":40,"ms":100},{"licht":"aus"},{"deckel":0,"ms":100},{"licht":"rot"}]}
+]}

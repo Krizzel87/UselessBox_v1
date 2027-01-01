@@ -1,0 +1,8 @@
+{"schritte":[
+  {"licht":"rot"},
+  {"deckel":100,"ms":180},
+  {"druecken":250,"kurve":"elastic"},
+  {"arm":45,"ms":200},
+  {"wiederhole":4,"schritte":[{"arm":55,"ms":80},{"arm":45,"ms":80}]},
+  {"warte_auf":"weg","max_ms":2500}
+]}

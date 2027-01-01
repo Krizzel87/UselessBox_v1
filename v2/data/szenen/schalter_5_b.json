@@ -1,0 +1,9 @@
+{"schritte":[
+  {"licht":"rot"},
+  {"brumm":300},
+  {"deckel":100,"ms":150},
+  {"druecken":250,"kurve":"bounce_out"},
+  {"warten":900},
+  {"arm":80,"ms":120},
+  {"arm":0,"ms":200}
+]}

@@ -6,7 +6,7 @@
 #include "config.h"
 #include "log.h"
 #include "mechanik.h"
-#include "schalterfahrt.h"
+#include "regie.h"
 
 struct Einstellungen {
   int winkelZu[ANZAHL_TEILE] = {vorgabe::DECKEL_ZU, vorgabe::ARM_HEIM, vorgabe::TRUHE_ZU};
@@ -19,7 +19,7 @@ struct Einstellungen {
 
 extern Einstellungen einst;
 extern Mechanik mechanik;
-extern Schalterfahrt fahrt;
+extern Regie regie;
 
 void einstellungenLaden();
 void einstellungenSpeichern();

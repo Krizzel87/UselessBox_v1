@@ -13,11 +13,11 @@
 #include "schlaf.h"
 #include "sensoren.h"
 #include "servos.h"
+#include "verhalten.h"
 #include "wartung.h"
 
 Einstellungen einst;
 Mechanik mechanik;
-Schalterfahrt fahrt(mechanik);
 
 // RTC-Speicher bleibt bei Neustart durch Software, Absturz oder Watchdog erhalten.
 RTC_NOINIT_ATTR logbuch::Speicher logSpeicher;
@@ -61,7 +61,7 @@ void einstellungenVerwerfen() {
   p.remove("basis");
   p.end();
   einst = Einstellungen();
-  fahrt.kurve = einst.kurve;
+  regie.kurve = einst.kurve;
 }
 
 static const char* neustartGrund() {
@@ -86,11 +86,12 @@ void setup() {
   LOGW(SYSTEM, "--- Start, Grund: %s ---", neustartGrund());
 
   einstellungenLaden();
-  fahrt.kurve = einst.kurve;
+  regie.kurve = einst.kurve;
   servosStart();
   sensorenStart();
   ausgabeStart();
   konsoleStart();
+  verhaltenStart();
   enableLoopWDT();  // haengt die Schleife, startet die Box neu
 }
 
@@ -98,9 +99,8 @@ void loop() {
   uint32_t jetzt = millis();
   sensorenAktualisiere(jetzt, mechanik.irgendwasFaehrt() || vibriert());
 
-  // Waehrend eines Updates oder im Handbetrieb faehrt die Automatik nur noch zu Ende.
-  bool an = autoBetrieb() && sensor.schalterAn;
-  if (autoBetrieb() || fahrt.zustand() != Schalterfahrt::BEREIT) fahrt.aktualisiere(an, jetzt);
+  // Im Handbetrieb startet nichts Neues, laufende Szenen enden noch.
+  verhaltenAktualisiere(jetzt, autoBetrieb());
 
   servosAktualisiere(jetzt);
   ausgabeAktualisiere(jetzt);

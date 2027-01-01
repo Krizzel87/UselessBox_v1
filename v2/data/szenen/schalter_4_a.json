@@ -1,0 +1,8 @@
+{"schritte":[
+  {"licht":"magenta"},
+  {"deckel":100,"ms":350,"kurve":"back"},
+  {"arm":60,"ms":250},
+  {"arm":10,"ms":200},
+  {"warten":500},
+  {"druecken":300,"kurve":"bounce_in"}
+]}

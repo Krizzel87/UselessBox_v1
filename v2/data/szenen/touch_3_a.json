@@ -1,0 +1,8 @@
+{"schritte":[
+  {"licht":"gelb"},
+  {"ton":180,"ms":250},
+  {"brumm":200},
+  {"deckel":50,"ms":200},
+  {"warten":300},
+  {"deckel":0,"ms":120}
+]}

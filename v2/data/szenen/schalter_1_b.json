@@ -1,0 +1,7 @@
+{"schritte":[
+  {"licht":"cyan"},
+  {"deckel":60,"ms":800,"kurve":"sine"},
+  {"warten":500},
+  {"deckel":100,"ms":400},
+  {"druecken":900,"kurve":"sine"}
+]}

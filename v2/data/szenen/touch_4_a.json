@@ -1,0 +1,6 @@
+{"schritte":[
+  {"licht":"magenta"},
+  {"deckel":100,"ms":150},
+  {"warten":500},
+  {"deckel":0,"ms":150}
+]}

@@ -1,4 +1,7 @@
 // Tests der Kernlogik. Laufen am PC, ganz ohne Box:  pio test -e pc
+#include <dirent.h>
+#include <stdio.h>
+#include <string.h>
 #include <unity.h>
 
 #include "abgleich.h"
@@ -6,8 +9,10 @@
 #include "kurven.h"
 #include "log.h"
 #include "mechanik.h"
+#include "regie.h"
 #include "ruhe.h"
-#include "schalterfahrt.h"
+#include "standard_szene.h"
+#include "stimmung.h"
 #include "touch.h"
 
 static logbuch::Speicher speicher;
@@ -46,46 +51,136 @@ void test_deckel_wartet_auf_den_arm() {
   TEST_ASSERT_TRUE(m.fahre(DECKEL, 0, 100, kurven::LINEAR, 300));
 }
 
+struct StummeBuehne : Buehne {
+  void licht(Farbe) override {}
+  void ton(uint16_t, uint16_t) override {}
+  void brumm(uint16_t) override {}
+  void szeneVorbei() override {}
+};
+static StummeBuehne buehne;
+
 // Laesst die Zeit laufen und prueft in jeder Millisekunde die Armsperre.
-static void laufe(Schalterfahrt& f, Mechanik& m, bool an, uint32_t& t, uint32_t dauer) {
+static void laufe(Regie& r, Mechanik& m, bool an, uint32_t& t, uint32_t dauer) {
   for (uint32_t i = 0; i < dauer; i++, t++) {
-    f.aktualisiere(an, t);
+    r.aktualisiere({an, false, false}, t);
     if (m.position(ARM) > Mechanik::ARM_DAHEIM_BIS)
       TEST_ASSERT_TRUE(m.position(DECKEL) >= Mechanik::DECKEL_OFFEN_AB);
   }
 }
 
-void test_normale_fahrt_endet_geschlossen() {
+static Szene lies(const char* json) {
+  Szene s;
+  const char* fehler = "";
+  TEST_ASSERT_TRUE_MESSAGE(szeneLesen(json, s, fehler), fehler);
+  return s;
+}
+
+void test_normale_szene_endet_geschlossen() {
   Mechanik m;
-  Schalterfahrt f(m);
+  Regie r(m, buehne);
   uint32_t t = 0;
-  laufe(f, m, true, t, 800);
-  laufe(f, m, false, t, 1500);
-  TEST_ASSERT_EQUAL(Schalterfahrt::BEREIT, f.zustand());
-  TEST_ASSERT_EQUAL_UINT32(1, f.erfolge());
+  r.starte(lies(STANDARD_SCHALTER), SCHALTER, t);
+  laufe(r, m, true, t, 800);
+  laufe(r, m, false, t, 2000);
+  TEST_ASSERT_EQUAL(Regie::BEREIT, r.zustand());
+  TEST_ASSERT_EQUAL_UINT32(1, r.erfolge());
   TEST_ASSERT_FLOAT_WITHIN(0.1f, 0, m.position(DECKEL));
   TEST_ASSERT_FLOAT_WITHIN(0.1f, 0, m.position(ARM));
 }
 
 void test_nach_einer_sekunde_gegendruck_gibt_der_arm_auf() {
   Mechanik m;
-  Schalterfahrt f(m);
+  Regie r(m, buehne);
   uint32_t t = 0;
-  laufe(f, m, true, t, 2600);
-  TEST_ASSERT_EQUAL_UINT32(1, f.aufgaben());
-  TEST_ASSERT_EQUAL(Schalterfahrt::PAUSE, f.zustand());
-  laufe(f, m, true, t, 2500);  // neuer Versuch
-  TEST_ASSERT_TRUE(m.ziel(DECKEL) > 50);
+  r.starte(lies(STANDARD_SCHALTER), SCHALTER, t);
+  laufe(r, m, true, t, 1800);  // Arm zieht sich gerade zurueck
+  TEST_ASSERT_FALSE(r.willSchalterszene(true));
+  laufe(r, m, true, t, 800);
+  TEST_ASSERT_EQUAL_UINT32(1, r.aufgaben());
+  TEST_ASSERT_FALSE(r.willSchalterszene(true));
+  TEST_ASSERT_EQUAL(Regie::PAUSE, r.zustand());
+  TEST_ASSERT_FALSE(r.willSchalterszene(true));
+  laufe(r, m, true, t, 2500);
+  TEST_ASSERT_TRUE(r.willSchalterszene(true));  // neuer Versuch
 }
 
-void test_abbruch_beim_oeffnen() {
+void test_selbst_zurueckgelegt_bricht_ab() {
   Mechanik m;
-  Schalterfahrt f(m);
+  Regie r(m, buehne);
   uint32_t t = 0;
-  laufe(f, m, true, t, 100);
-  laufe(f, m, false, t, 1500);
-  TEST_ASSERT_EQUAL(Schalterfahrt::BEREIT, f.zustand());
-  TEST_ASSERT_EQUAL_UINT32(0, f.erfolge());
+  r.starte(lies(STANDARD_SCHALTER), SCHALTER, t);
+  laufe(r, m, true, t, 100);
+  laufe(r, m, false, t, 1500);
+  TEST_ASSERT_EQUAL(Regie::BEREIT, r.zustand());
+  TEST_ASSERT_EQUAL_UINT32(0, r.erfolge());
+}
+
+void test_schalter_gewinnt_gegen_andere_szene() {
+  Mechanik m;
+  Regie r(m, buehne);
+  r.starte(lies(STANDARD_LUGEN), NAEHE, 0);
+  TEST_ASSERT_TRUE(r.willSchalterszene(true));
+}
+
+void test_fehlerhafte_szenen_werden_abgelehnt() {
+  Szene s;
+  const char* fehler = "";
+  TEST_ASSERT_FALSE(szeneLesen("kaputt", s, fehler));
+  TEST_ASSERT_FALSE(szeneLesen(R"({"schritte":[{"fliegen":1}]})", s, fehler));
+  TEST_ASSERT_FALSE(szeneLesen(R"({"schritte":[{"licht":"rosa"}]})", s, fehler));
+  TEST_ASSERT_FALSE(szeneLesen(R"({"schritte":[{"wiederhole":10,"schritte":[{"wiederhole":10,"schritte":[{"warten":1}]}]}]})", s, fehler));
+}
+
+// Jede Datei im Projekt wird gelesen und einmal durchgespielt.
+void test_alle_szenendateien_laufen_durch() {
+  DIR* ordner = opendir("data/szenen");
+  TEST_ASSERT_NOT_NULL_MESSAGE(ordner, "im Projektordner starten");
+  int anzahl = 0;
+  while (dirent* e = readdir(ordner)) {
+    if (!strstr(e->d_name, ".json")) continue;
+    char pfad[300], text[3000] = {0};
+    snprintf(pfad, sizeof(pfad), "data/szenen/%s", e->d_name);
+    FILE* d = fopen(pfad, "r");
+    size_t n = fread(text, 1, sizeof(text) - 1, d);
+    fclose(d);
+    TEST_ASSERT_TRUE_MESSAGE(n < 2048, e->d_name);  // Puffer in der Box
+    Szene s = lies(text);
+    bool schalter = strncmp(e->d_name, "schalter", 8) == 0;
+    if (schalter) TEST_ASSERT_TRUE_MESSAGE(s.hatDruecken(), e->d_name);
+
+    Mechanik m;
+    Regie r(m, buehne);
+    uint32_t t = 0;
+    bool an = schalter;
+    r.starte(s, schalter ? SCHALTER : NAEHE, t);
+    for (; t < 40000 && r.zustand() != Regie::BEREIT; t++) {
+      if (m.position(ARM) >= 99) an = false;  // der Arm hat den Schalter erreicht
+      laufe(r, m, an, t, 1);
+      t--;
+    }
+    TEST_ASSERT_EQUAL_MESSAGE(Regie::BEREIT, r.zustand(), e->d_name);
+    TEST_ASSERT_EQUAL_UINT32_MESSAGE(schalter ? 1 : 0, r.erfolge(), e->d_name);
+    TEST_ASSERT_FLOAT_WITHIN_MESSAGE(0.1f, 0, m.position(DECKEL), e->d_name);
+    TEST_ASSERT_TRUE_MESSAGE(t < 15000, e->d_name);
+    anzahl++;
+  }
+  closedir(ordner);
+  TEST_ASSERT_TRUE(anzahl >= 21);
+}
+
+void test_wut_steigt_und_klingt_ab() {
+  Stimmung w;
+  for (int i = 0; i < 4; i++) w.reizen(0, 1000);
+  TEST_ASSERT_EQUAL(4, w.stufe());
+  w.reizen(wut::CHANCE_5, 1000);  // knapp daneben: bleibt
+  TEST_ASSERT_EQUAL(4, w.stufe());
+  w.reizen(99, 1000);             // ueberspringt eine Stufe
+  TEST_ASSERT_EQUAL(6, w.stufe());
+  for (int i = 0; i < 5; i++) w.reizen(0, 1000);
+  TEST_ASSERT_EQUAL(7, w.stufe());
+  TEST_ASSERT_FALSE(w.aktualisiere(1000 + wut::ABKLINGEN - 1));
+  TEST_ASSERT_TRUE(w.aktualisiere(1000 + wut::ABKLINGEN));
+  TEST_ASSERT_EQUAL(6, w.stufe());
 }
 
 void test_entprellen_ignoriert_kurze_stoerungen() {
@@ -143,9 +238,13 @@ int main() {
   RUN_TEST(test_kurven_beginnen_bei_0_und_enden_bei_1);
   RUN_TEST(test_arm_bleibt_bei_geschlossenem_deckel);
   RUN_TEST(test_deckel_wartet_auf_den_arm);
-  RUN_TEST(test_normale_fahrt_endet_geschlossen);
+  RUN_TEST(test_normale_szene_endet_geschlossen);
   RUN_TEST(test_nach_einer_sekunde_gegendruck_gibt_der_arm_auf);
-  RUN_TEST(test_abbruch_beim_oeffnen);
+  RUN_TEST(test_selbst_zurueckgelegt_bricht_ab);
+  RUN_TEST(test_schalter_gewinnt_gegen_andere_szene);
+  RUN_TEST(test_fehlerhafte_szenen_werden_abgelehnt);
+  RUN_TEST(test_alle_szenendateien_laufen_durch);
+  RUN_TEST(test_wut_steigt_und_klingt_ab);
   RUN_TEST(test_entprellen_ignoriert_kurze_stoerungen);
   RUN_TEST(test_log_stufen_und_ringpuffer);
   RUN_TEST(test_touch_hat_zwei_schwellen);

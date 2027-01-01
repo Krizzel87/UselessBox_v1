@@ -23,7 +23,7 @@ bool allesRuhig(uint32_t jetzt) {
     if (mechanik.faehrt(t) || mechanik.position(t) > 0) return false;
   }
   bool gestossen = sensor.letzterStoss && jetzt - sensor.letzterStoss < 1000;
-  return fahrt.zustand() == Schalterfahrt::BEREIT && !sensor.schalterAn &&
+  return regie.zustand() == Regie::BEREIT && !sensor.schalterAn &&
          digitalRead(pin::SCHALTER) == HIGH && !sensor.nah && !sensor.beruehrt && !gestossen &&
          !vibriert() && !wartungAktiv();
 }

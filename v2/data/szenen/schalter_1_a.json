@@ -1,0 +1,6 @@
+{"schritte":[
+  {"licht":"blau"},
+  {"deckel":100,"ms":1000,"kurve":"sine"},
+  {"warten":300},
+  {"druecken":1000,"kurve":"quadratic"}
+]}

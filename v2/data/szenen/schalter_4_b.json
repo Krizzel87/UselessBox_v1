@@ -1,0 +1,11 @@
+{"schritte":[
+  {"licht":"magenta"},
+  {"ton":200,"ms":300},
+  {"deckel":100,"ms":200},
+  {"arm":70,"ms":150},
+  {"arm":0,"ms":150},
+  {"deckel":0,"ms":120},
+  {"warten":700},
+  {"deckel":100,"ms":150},
+  {"druecken":300,"kurve":"back"}
+]}

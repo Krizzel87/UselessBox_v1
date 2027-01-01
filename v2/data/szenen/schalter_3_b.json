@@ -1,0 +1,7 @@
+{"schritte":[
+  {"licht":"gelb"},
+  {"wiederhole":3,"schritte":[{"deckel":20,"ms":90},{"deckel":0,"ms":90}]},
+  {"deckel":100,"ms":300},
+  {"druecken":450,"kurve":"precision"},
+  {"deckel":0,"ms":120}
+]}

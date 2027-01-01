@@ -8,7 +8,9 @@ Der vollständige Plan mit allen Tabellen steht in [MASTERPLAN.md](MASTERPLAN.md
 
 **Etappe 1 (der Körper) ist programmiert:** Die Box legt den Schalter zurück, liest ihre Sensoren, steuert Servos, Licht, Ton, Vibration und Display, schreibt ein Debug-Log, ruht und lässt sich per WLAN aktualisieren. Die Firmware kompiliert, die Kernlogik ist am PC getestet, **auf echter Hardware ist noch nichts ausprobiert.**
 
-Alles unter „Was die Box einmal kann“ ist **geplant und noch nicht programmiert**.
+**Etappe 2 (die Seele) ist angefangen:** Die Box hat sieben Wutstufen, reagiert auf Schalter, Berührung und Annäherung mit Szenen aus Dateien und beruhigt sich wieder.
+
+Alles andere unter „Was die Box einmal kann“ ist **geplant und noch nicht programmiert**, auch die anderen Modi, die Beziehung, das Menü und verzweigte Abläufe.
 
 ## Fünf Regeln
 
@@ -36,7 +38,7 @@ Alles unter „Was die Box einmal kann“ ist **geplant und noch nicht programmi
 | Etappe | Inhalt | Fertig, wenn | Stand |
 |---|---|---|---|
 | 1 Körper | Treiber, Testprogramm, Armsperre, Log, Stromschalter, Dösen | 100 Schaltvorgänge ohne Neustart, Touch und Abstand zuverlässig | programmiert, Hardwaretest offen |
-| 2 Seele | Szenendateien, Ärger und Verliebt, Beziehung, Menü | eine halbe Stunde spielen ohne Eintönigkeit | offen |
+| 2 Seele | Szenendateien, Ärger und Verliebt, Beziehung, Menü | eine halbe Stunde spielen ohne Eintönigkeit | Regie, Szenendateien und Ärger fertig, Rest offen |
 | 3 Handwerker | Gesichter, Sprüche, erstes Spiel | jemand Fremdes lacht | offen |
 | 4 Geheimnisse | Truhe, SpaceTrash, Freude, Traurig, Angst | wird gefunden, aber nicht sofort | offen |
 | 5 Freunde | zwei, dann fünf Boxen, Party, Tiefschlaf | Begegnung und Abschied klappen | offen |
@@ -77,7 +79,7 @@ Ohne MOSFET zum Ausprobieren: Servos direkt an 5 V, GPIO 12 bleibt frei.
 
 1. VS Code mit der Erweiterung **pioarduino** installieren, diesen Ordner öffnen.
 2. Board am USB-Anschluss **„UART"** anstecken.
-3. `pio run -t upload`, dann `pio device monitor`.
+3. `pio run -t upload` (Programm), `pio run -t uploadfs` (Szenen), dann `pio device monitor`.
 4. Beim Start nicht den Schalter anfassen (Touch wird geeicht).
 
 **Zuerst ohne montierte Servohebel testen.** Die Startwinkel stammen aus v1 und müssen zu deiner Mechanik passen.
@@ -96,15 +98,42 @@ eich deckel zu 100
 auto an
 ```
 
+### Szenen
+
+Jede Szene ist eine Datei in `data/szenen/`, benannt nach Auslöser, Wutstufe und Variante, z. B. `schalter_3_a.json`. Gibt es mehrere Varianten, wählt die Box zufällig, nie zweimal dieselbe hintereinander.
+
+```json
+{"schritte":[
+  {"licht":"gelb"},
+  {"deckel":100,"ms":400,"kurve":"quadratic_in"},
+  {"druecken":500},
+  {"deckel":0,"ms":120}
+]}
+```
+
+| Schritt | Wirkung |
+|---|---|
+| `deckel`, `arm`, `truhe` | Ziel in Prozent, `ms` Dauer, `kurve` optional, `"mit":true` wartet nicht |
+| `druecken` | Arm fährt in so vielen ms zum Schalter und bleibt, bis er umgelegt ist |
+| `warten` | Pause in ms |
+| `warte_auf` | `nah`, `weg` oder `touch`, mit `max_ms` |
+| `licht` | aus, blau, cyan, gruen, gelb, magenta, rot, weiss |
+| `ton`, `brumm` | Hertz mit `ms` bzw. Vibration in ms |
+| `wiederhole` | Anzahl, mit eigener Liste `schritte` |
+
+Jede `schalter`-Szene braucht ein `druecken`. Armsperre, Zeitlimit und Schaltervorrang stehen im Code und gelten für jede Datei. Fehlerhafte Dateien meldet das Log, dann läuft eine Standardszene. Nach jeder Änderung: `pio run -t uploadfs`.
+
+**Wut:** Schalten und Necken (anfassen und loslassen) steigern sie, alle 20 s Ruhe sinkt sie um eine Stufe. Die Werte stehen unter `wut` in `config.h`.
+
 ### Befehle
 
-`hilfe` zeigt alle. Die wichtigsten: `status`, `kurve 0..13`, `led R G B`, `ton 440`, `brumm`, `touch eichen`, `touch schwelle 15 8`, `naehe schwelle 160`.
+`hilfe` zeigt alle. Die wichtigsten: `status`, `wut 5`, `szene schalter 5`, `kurve 0..13`, `led R G B`, `ton 440`, `brumm`, `touch eichen`, `touch schwelle 15 8`, `naehe schwelle 160`.
 
 **Log:** `log sensor 4`, `log alle 2`, `log zeigen`. Stufen 0 (aus) bis 5 (alles), Bereiche: servo, sensor, regie, funk, ton, akku, system.
 
 **Ruhe:** Nach 5 Minuten geht das Display aus und die LED wird gedimmt (`dimmen 300`). Dösen ist zusätzlich möglich: `schlaf an`, `schlaf nach 600`. Standard ist aus, am Netzteil döst die Box nie. Beide Zeiten gelten bis zum Neustart. Schalter weckt sofort, Hand und Berührung nach etwa 0,3 s, Klopfen beim Dösen noch nicht zuverlässig. Befehle beim Dösen können verloren gehen: erst eine leere Zeile schicken.
 
-**Update per WLAN:** `wlan name X`, `wlan pass X`, `otapass X` (mind. 8 Zeichen), `wartung an`. IP aus dem Log in `platformio.ini` eintragen, Umgebungsvariable `UBOX_OTAPASS` setzen, `pio run -e box_ota -t upload`.
+**Update per WLAN:** `wlan name X`, `wlan pass X`, `otapass X` (mind. 8 Zeichen), `wartung an`. IP aus dem Log in `platformio.ini` eintragen, Umgebungsvariable `UBOX_OTAPASS` setzen, `pio run -e box_ota -t upload` (Szenen: `-t uploadfs`).
 
 ### Code lesen, in dieser Reihenfolge
 
@@ -112,7 +141,10 @@ auto an
 |---|---|
 | `src/main.cpp` | Hauptschleife ohne `delay`-Warten, Neustartgrund |
 | `lib/kern/entprellen.h` | warum Schalter prellen |
-| `lib/kern/schalterfahrt.cpp` | Zustandsautomat: ein Schritt nach dem anderen |
+| `lib/kern/regie.cpp` | Zustandsautomat und Schrittkette |
+| `lib/kern/stimmung.h` | Wutstufen mit Zufall |
+| `lib/kern/szene.cpp` | JSON lesen und prüfen |
+| `src/verhalten.cpp` | Auslöser, Dateisystem, Szenenwahl |
 | `lib/kern/mechanik.cpp` | Bewegungen über die Zeit, Armsperre |
 | `src/servos.cpp` | PWM: Impulsbreite wird Winkel |
 | `src/sensoren.cpp` | I2C-Register, Hysterese, Touch-Ruhewert |
@@ -132,7 +164,11 @@ In `src/konsole.cpp`, Funktion `befehl`, vor dem letzten `else` einfügen:
 
 Hochladen, `auto aus`, `linsen`. Dann Höhe, Dauer und Kurve ändern. Frage zum Knobeln: Warum fährt `arm 50` nicht, wenn der Deckel zu ist? (Antwort in `mechanik.cpp`.)
 
-### Prüfpunkt vor Etappe 2
+### Übung: eine eigene Szene
+
+Lege `data/szenen/naehe_1_b.json` an, lade sie mit `uploadfs` hoch und probiere `wut 1`, dann die Hand nähern.
+
+### Prüfpunkt für Etappe 1
 
 - [ ] 100-mal schalten ohne Neustart (`status` zeigt „Erfolge" und Laufzeit)
 - [ ] Touch und Näherung reagieren zuverlässig
